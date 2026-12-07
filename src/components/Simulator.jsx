@@ -160,7 +160,7 @@ const Simulator = () => {
                       <p><strong>Ou {orcamento.parcelamento.vezes}x de {reais(orcamento.parcelamento.parcelaCentavos)}</strong> no {orcamento.parcelamento.meio}, em parcelas mensais.</p>
                       <p>Total a prazo: {reais(orcamento.parcelamento.totalAPrazoCentavos)} — acréscimo de {reais(orcamento.parcelamento.acrescimoCentavos)} ({orcamento.parcelamento.acrescimoPercentual.toLocaleString('pt-BR')}% sobre o valor à vista de {reais(orcamento.parcelamento.valorAVistaCentavos)}).</p>
                       <p>Taxa efetiva equivalente: {orcamento.parcelamento.taxaEfetivaMensalPercentual.toLocaleString('pt-BR')}% ao mês ({orcamento.parcelamento.taxaEfetivaAnualPercentual.toLocaleString('pt-BR')}% ao ano).</p>
-                      <p>Condições válidas até {new Date(`${orcamento.parcelamento.validadeOferta}T12:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}. Fornecedor: Arkosys Tech Solutions — atendimento@arkosys.com.br.</p>
+                      <p>Condições válidas até {new Date(`${orcamento.parcelamento.validadeOferta}T12:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}. Fornecedor: Arkosys Tech Solutions — atendimentoarkosys@gmail.com.</p>
                     </div>
                     <p className="simulator-aviso">{orcamento.aviso}</p>
                     {createWhatsAppUrl('') ? (

@@ -32,7 +32,7 @@ export default function Privacidade() {
 
         <h2>Seus direitos</h2>
         <p>Você pode pedir acesso, correção ou exclusão dos seus dados, ou retirar este aceite, pelo e-mail
-          {' '}<a href="mailto:juridico@arkosys.com.br">juridico@arkosys.com.br</a>.</p>
+          {' '}<a href="mailto:atendimentoarkosys@gmail.com">atendimentoarkosys@gmail.com</a>.</p>
 
         <a href="/" className="pn-link">Voltar ao site</a>
       </article>

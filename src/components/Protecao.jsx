@@ -10,7 +10,7 @@ export default class Protecao extends React.Component {
     if (this.state.falhou) {
       return this.props.silencioso ? null : (
         <p className="pn-mudo" style={{ textAlign: 'center', padding: 24 }}>
-          Esta parte da página não carregou. Atualize a página ou fale com atendimento@arkosys.com.br.
+          Esta parte da página não carregou. Atualize a página ou fale com atendimentoarkosys@gmail.com.
         </p>
       );
     }

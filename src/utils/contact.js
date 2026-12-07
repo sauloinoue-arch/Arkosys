@@ -1,6 +1,6 @@
 // Número único de WhatsApp da Arkosys (decisão do usuário em 17/11/2026: os três números
 // viram um só). O valor vem da variável de ambiente VITE_WHATSAPP_ARKOSYS, só dígitos com
-// DDI e DDD. Pendente: o número será informado pelo usuário. Sem ele, os botões ficam ocultos.
+// DDI e DDD. Valor em produção: 5598987071948 (informado em 07/12/2026). Sem ele, os botões ficam ocultos.
 const NUMERO = (import.meta.env.VITE_WHATSAPP_ARKOSYS ?? '').replace(/\D/g, '');
 
 export const CONTACT_NUMBERS = NUMERO ? [NUMERO] : [];

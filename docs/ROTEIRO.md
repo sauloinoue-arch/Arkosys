@@ -27,6 +27,7 @@ ciclo completo do contrato, documentos, portal (isolamento entre clientes), rota
 - [ ] Supabase Pro (backup diário) antes de lançar o contrato real.
 - [ ] Vercel Pro: o plano Hobby é só para uso pessoal ou não comercial.
 - [ ] Aviso de privacidade aprovado pelo jurídico (hoje é rascunho).
-- [ ] Número único de WhatsApp em `VITE_WHATSAPP_ARKOSYS`.
+- [x] Número único de WhatsApp em `VITE_WHATSAPP_ARKOSYS` (5598987071948, 07/12/2026).
+- [ ] E-mail de contato provisório: atendimentoarkosys@gmail.com até existir e-mail no domínio (sem registros MX em 07/12/2026).
 - [ ] No Supabase Auth, endereço do site e de redirecionamento apontando para o domínio final.
 - [ ] Apagar a variável `SENHA_INICIAL` depois da configuração inicial.

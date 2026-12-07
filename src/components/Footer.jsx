@@ -53,8 +53,8 @@ const Footer = () => {
             <span className="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M4 7 L12 13 L20 7" /></svg></span>
             <div className="contact-meta">
               <span className="contact-label">E-mail Comercial</span>
-              <a href="mailto:atendimento@arkosys.com.br" className="contact-value-link">
-                atendimento@arkosys.com.br
+              <a href="mailto:atendimentoarkosys@gmail.com" className="contact-value-link">
+                atendimentoarkosys@gmail.com
               </a>
             </div>
           </div>
