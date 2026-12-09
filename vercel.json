@@ -25,23 +25,23 @@
     },
     {
       "source": "/painel",
-      "destination": "/app.html"
+      "destination": "/app"
     },
     {
       "source": "/painel/:caminho*",
-      "destination": "/app.html"
+      "destination": "/app"
     },
     {
       "source": "/portal",
-      "destination": "/app.html"
+      "destination": "/app"
     },
     {
       "source": "/entrar",
-      "destination": "/app.html"
+      "destination": "/app"
     },
     {
       "source": "/trocar-senha",
-      "destination": "/app.html"
+      "destination": "/app"
     }
   ],
   "headers": [
