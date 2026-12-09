@@ -16,6 +16,15 @@ ciclo completo do contrato, documentos, portal (isolamento entre clientes), rota
 | 6 | Enviar um PDF na pasta de um cliente e baixar de volta | mesmo arquivo; situação "confirmado" |
 | 7 | Tela Eventos | cada ação acima registrada com autor e via |
 
+## 2.1 Site público (desde 08/12/2026)
+- Páginas públicas pré-renderizadas no build (`npm run build` = vite build + build SSR + `scripts/prerender.mjs`):
+  `/`, `/sistema-erp-gestao`, `/sistema-vendas-pdv`, `/sistema-servicos-agendamento`, `/desenvolvimento-sob-medida`,
+  `/about`, `/contact`, `/terms`, `/privacidade` e `404.html`. Mesmos endereços do site anterior da Hostinger.
+- Textos ficam em `src/conteudo/` (uma fonte só); rotas e SEO em `src/rotas-publicas.jsx`.
+- `sitemap.xml`, `llms.txt`, `index.md` e `.well-known/mcp/server-card.json` são gerados no build.
+- Servidor MCP em `/mcp` (substitui o `mcp.php`), com preços lidos do banco.
+- Conferir depois de publicar: cada página acima responde 200 com o texto no HTML; `/mcp` responde ao GET.
+
 ## 3. Publicação
 - Todo envio ao ramo `main` do repositório `sauloinoue-arch/Arkosys` publica automaticamente o projeto Vercel `arkosys`.
 - Variáveis (Vercel → Settings → Environment Variables): `DATABASE_URL` e `SUPABASE_SECRET_KEY` (Secret),
@@ -29,5 +38,8 @@ ciclo completo do contrato, documentos, portal (isolamento entre clientes), rota
 - [ ] Aviso de privacidade aprovado pelo jurídico (hoje é rascunho).
 - [x] Número único de WhatsApp em `VITE_WHATSAPP_ARKOSYS` (5598987071948, 07/12/2026).
 - [ ] E-mail de contato provisório: atendimentoarkosys@gmail.com até existir e-mail no domínio (sem registros MX em 07/12/2026).
+- [ ] Termos de uso (`/terms`) aprovados pelo jurídico (hoje é rascunho, como o aviso de privacidade).
+- [ ] Decidir sobre o Google Analytics do site anterior (G-43FKDXF4XF): não foi migrado; se voltar, precisa constar no aviso de privacidade.
+- [ ] Domínio: adicionar `www.arkosys.com.br` (principal) e `arkosys.com.br` na Vercel e trocar só os registros `@` e `www` na zona da Hostinger.
 - [ ] No Supabase Auth, endereço do site e de redirecionamento apontando para o domínio final.
 - [ ] Apagar a variável `SENHA_INICIAL` depois da configuração inicial.

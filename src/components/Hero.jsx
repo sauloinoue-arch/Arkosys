@@ -1,19 +1,18 @@
 import React from 'react';
 import './Hero.css';
+import { hero } from '../conteudo/home';
 
 const Hero = () => {
   return (
     <section id="inicio" className="hero-section">
       <div className="hero-bg-glow"></div>
       <div className="hero-content">
-        <span className="hero-badge">Sistemas sob medida</span>
-        <h1 className="hero-title">O Sistema Definitivo para Escalar suas Vendas</h1>
-        <p className="hero-subtitle">
-          Uma plataforma moderna, interativa e feita para conversão. Monte seu pacote ideal e descubra o valor em tempo real.
-        </p>
+        <span className="hero-badge">{hero.selo}</span>
+        <h1 className="hero-title">{hero.titulo}</h1>
+        <p className="hero-subtitle">{hero.subtitulo}</p>
         <div className="hero-buttons">
           <a href="#simulador" className="btn-primary">Simular Orçamento</a>
-          <a href="#recursos" className="btn-outline">Ver Funcionalidades</a>
+          <a href="#solucoes" className="btn-outline">Ver Soluções</a>
         </div>
 
         {/* Product Showcase Mockup */}

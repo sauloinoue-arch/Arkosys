@@ -1,6 +1,8 @@
 import React from 'react';
 import './Footer.css';
 import { CONTACT_NUMBERS, formatPhoneNumber, createWhatsAppUrl } from '../utils/contact';
+import { produtos } from '../conteudo/produtos';
+import { INSTAGRAM, EMAIL_CONTATO } from '../conteudo/site';
 
 const Footer = () => {
   const handleWhatsAppGeneralClick = (e) => {
@@ -35,13 +37,24 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Quick Navigation Column */}
+        {/* Soluções */}
         <div className="footer-col">
-          <h4 className="footer-heading">Navegação</h4>
+          <h4 className="footer-heading">Soluções</h4>
           <ul className="footer-nav-list">
-            <li><a href="#inicio">Início</a></li>
-            <li><a href="#recursos">Funcionalidades & App</a></li>
-            <li><a href="#simulador">Simulador de Orçamento</a></li>
+            {produtos.map((p) => <li key={p.slug}><a href={`/${p.slug}`}>{p.menu}</a></li>)}
+          </ul>
+        </div>
+
+        {/* Institucional */}
+        <div className="footer-col">
+          <h4 className="footer-heading">Institucional</h4>
+          <ul className="footer-nav-list">
+            <li><a href="/#simulador">Simulador de Orçamento</a></li>
+            <li><a href="/about">Sobre a Arkosys</a></li>
+            <li><a href="/contact">Contato</a></li>
+            <li><a href="/terms">Termos de Uso</a></li>
+            <li><a href="/privacidade">Aviso de Privacidade</a></li>
+            <li><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">Instagram</a></li>
           </ul>
         </div>
 
@@ -53,8 +66,8 @@ const Footer = () => {
             <span className="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M4 7 L12 13 L20 7" /></svg></span>
             <div className="contact-meta">
               <span className="contact-label">E-mail Comercial</span>
-              <a href="mailto:atendimentoarkosys@gmail.com" className="contact-value-link">
-                atendimentoarkosys@gmail.com
+              <a href={`mailto:${EMAIL_CONTATO}`} className="contact-value-link">
+                {EMAIL_CONTATO}
               </a>
             </div>
           </div>
@@ -84,7 +97,7 @@ const Footer = () => {
 
       <div className="footer-bottom">
         <div className="footer-bottom-container">
-          <p>&copy; {new Date().getFullYear()} Arkosys — Desenvolvimento de Sistemas. Todos os direitos reservados.
+          <p>&copy; <span suppressHydrationWarning>{new Date().getFullYear()}</span> Arkosys — Desenvolvimento de Sistemas. Todos os direitos reservados.
             {' '}<a href="/privacidade">Aviso de privacidade</a> · <a href="/entrar">Área restrita</a></p>
           <div className="footer-guarantee-note">
             <span>🔒 Conexão criptografada (HTTPS)</span>

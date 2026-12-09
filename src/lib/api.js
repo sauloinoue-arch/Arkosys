@@ -1,7 +1,9 @@
 // Cliente da API. R1: a tela não decide nada — só envia, recebe e mostra.
 // Toda escrita leva a chave de idempotência (R5), a via "painel" (R4) e, quando há
 // formulário, o tempo de preenchimento (medição do critério (d) da Fase 3).
-import { supabase, tokenAtual } from './sessao.js';
+// O cliente do Supabase só é carregado quando a área restrita precisa dele (import dinâmico):
+// o site público (simulador) chama apenas rotas públicas e não baixa esse código.
+const sessao = () => import('./sessao.js');
 
 export class ErroDaApi extends Error {
   constructor(status, corpo) {
@@ -15,6 +17,7 @@ export class ErroDaApi extends Error {
 async function requisitar(metodo, caminho, { corpo, chave, duracaoMs, publico = false } = {}) {
   const headers = { 'content-type': 'application/json' };
   if (!publico) {
+    const { tokenAtual } = await sessao();
     const token = await tokenAtual();
     if (token) headers.authorization = `Bearer ${token}`;
     headers['x-via'] = 'painel';
@@ -38,6 +41,7 @@ export async function enviarArquivo({ contatoId, contratoId, tipo, arquivo }) {
     contatoId, contratoId, tipo, nomeArquivo: arquivo.name, tamanhoBytes: arquivo.size,
   });
   // Método oficial do cliente Supabase para link assinado de envio.
+  const { supabase } = await sessao();
   const { error } = await supabase.storage.from('documentos').uploadToSignedUrl(envio.caminho, envio.token, arquivo, { contentType: arquivo.type || 'application/octet-stream' });
   if (error) throw new Error('Falha ao enviar o arquivo ao armazenamento.');
   const confirmado = await api.post(`/api/documentos/${documento.id}/confirmar`, {});

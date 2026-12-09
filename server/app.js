@@ -14,6 +14,7 @@ import { rotasUsuarios } from './rotas/usuarios.js';
 import { rotasPublicas } from './rotas/publico.js';
 import { rotasPortal } from './rotas/portal.js';
 import { rotasAuditoria } from './rotas/auditoria.js';
+import { tratarMcp } from './mcp.js';
 
 const json = (status, corpo) => new Response(JSON.stringify(corpo), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
@@ -45,6 +46,8 @@ export function criarApp({ db, resolverConsumidor, armazenamento = null, autenti
       const rota = rotas.find((r) => r.metodo === request.method && r.casar(path));
       // Verificação de saúde: confirma que a API sobe e que a conexão com o banco funciona.
       // Pública e sem dados — devolve só "ok" e o tempo da consulta.
+      // Servidor MCP público (somente leitura). /mcp chega aqui pela regra de reescrita do vercel.json.
+      if (path === '/mcp' || path === '/api/mcp') return await tratarMcp(request, { db, agora: agora() });
       if (request.method === 'GET' && path === '/api/saude') {
         const inicio = Date.now();
         await db.execute(sql`select 1`);

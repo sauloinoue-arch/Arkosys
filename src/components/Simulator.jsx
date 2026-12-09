@@ -5,10 +5,10 @@ import { api, reais } from '../lib/api';
 
 // R1: preços, total e parcelamento vêm da API (/api/publico/precos e /api/publico/orcamento).
 // A tela só exibe e envia. O e-mail é registrado antes do orçamento (decisão do usuário, 17/11/2026).
-const Simulator = () => {
+const Simulator = ({ preSelecionados = [] }) => {
   const [tabela, setTabela] = useState(null);
   const [erroTabela, setErroTabela] = useState('');
-  const [selecionados, setSelecionados] = useState([]);
+  const [selecionados, setSelecionados] = useState(preSelecionados);
   const [etapa, setEtapa] = useState('escolha'); // escolha | cadastro | orcamento
   const [form, setForm] = useState({ nome: '', email: '', telefone: '', aceite: false });
   const [erro, setErro] = useState('');

@@ -47,7 +47,7 @@ export function condicoesParcelamento(totalCentavos, agora) {
 
 const publico = (request) => ({ id: null, tipo: 'publico', chaveLimite: ipDaRequisicao(request) });
 
-async function tabelaVigente(db) {
+export async function tabelaVigente(db) {
   const [ultima] = await db.select({ versao: tabelaPreco.versao }).from(tabelaPreco)
     .where(eq(tabelaPreco.ativo, true)).orderBy(desc(tabelaPreco.versao)).limit(1);
   if (!ultima) return { versao: null, itens: [] };
