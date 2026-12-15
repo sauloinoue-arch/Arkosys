@@ -61,5 +61,4 @@ export function Acao({ titulo, campos = [], rotuloBotao, confirmar, aoEnviar, de
   );
 }
 
-/** Converte "1.875,00" ou "1875" em centavos (só formatação; a validação é da API). */
-export const paraCentavos = (texto) => Math.round(Number(String(texto).replace(/\./g, '').replace(',', '.')) * 100);
+export { paraCentavos } from '../lib/dinheiro.js';

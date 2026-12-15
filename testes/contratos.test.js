@@ -202,3 +202,27 @@ test('Manutenção mensal: uma ativa por contrato e alerta de vencimento', async
   const a = alertas.corpo.itens.find((x) => x.tipo === 'manutencao' && x.contratoId === id);
   assert.equal(a.data, '2026-12-10');
 });
+
+test('Contrato: proposta enviada antes passa a ser do contrato; a de outro cliente, a excluída e o comprovante não', async () => {
+  const a = await oportunidadeProntaParaContrato('prop-a@teste.local');
+  const b = await oportunidadeProntaParaContrato('prop-b@teste.local');
+  const proposta = await enviarDocumento(a.contatoId, 'proposta');
+  const excluida = await enviarDocumento(a.contatoId, 'proposta');
+  await chamar('POST', `/api/documentos/${excluida.id}/excluir`, { confirmar: true });
+  const comprovante = await enviarDocumento(a.contatoId, 'comprovante');
+  const deOutro = await enviarDocumento(b.contatoId, 'proposta');
+  const doc = await enviarDocumento(a.contatoId, 'contrato');
+  const r = await chamar('POST', '/api/contratos', contratoBase(a.oportunidadeId, doc.id));
+  assert.equal(r.status, 201, JSON.stringify(r.corpo));
+  const vinculo = async (id) => (await db.select().from(schema.documento).where(eq(schema.documento.id, id)))[0].contratoId;
+  assert.equal(await vinculo(proposta.id), r.corpo.contrato.id);
+  for (const d of [excluida, comprovante, deOutro]) assert.equal(await vinculo(d.id), null);
+
+  // O cliente vê a proposta no portal, e não vê o comprovante.
+  const cliente = randomUUID();
+  await db.insert(schema.usuario).values({ id: cliente, nome: 'Cliente', email: 'prop-a@teste.local', tipo: 'cliente', clienteId: a.contatoId });
+  await db.insert(schema.usuarioEscopo).values(ESCOPOS_PADRAO.cliente.map((escopo) => ({ usuarioId: cliente, escopo })));
+  const p = await app.handle(new Request('http://local/api/portal/meu-projeto', { headers: { authorization: `Bearer ${cliente}` } }));
+  const { projetos } = await p.json();
+  assert.deepEqual(projetos[0].documentos.map((d) => d.tipo).sort(), ['contrato', 'proposta']);
+});

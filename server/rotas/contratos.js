@@ -104,6 +104,16 @@ export const rotasContratos = [
         vencimento: p.gatilho === 'assinatura' ? paraIso(vencimentoParcela(p, d.dataAssinatura)) : null,
       }))).returning();
       await db.update(documento).set({ contratoId: novo.id }).where(eq(documento.id, doc.id));
+      // A proposta é enviada na ficha do contato, antes de existir contrato. Ao registrar o contrato,
+      // as propostas confirmadas ainda sem vínculo passam a ser dele, para aparecerem no portal.
+      const propostas = await db.select().from(documento).where(and(
+        eq(documento.contatoId, op.contatoId), eq(documento.tipo, 'proposta'), eq(documento.confirmado, true),
+        isNull(documento.contratoId), isNull(documento.excluidoEm),
+      ));
+      for (const p of propostas) {
+        const [vinculada] = await db.update(documento).set({ contratoId: novo.id }).where(eq(documento.id, p.id)).returning();
+        await registrar({ entidade: 'documento', entidadeId: p.id, acao: 'vincular_contrato', antes: p, depois: vinculada });
+      }
       const [opNova] = await db.update(oportunidade).set({ estado: 'contrato_assinado', atualizadoEm: new Date() })
         .where(eq(oportunidade.id, op.id)).returning();
 
