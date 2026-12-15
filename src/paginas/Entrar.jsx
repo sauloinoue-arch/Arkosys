@@ -7,12 +7,13 @@ import logo from '../assets/logo-login.png';
 import '../painel/painel.css';
 
 export default function Entrar() {
-  const [email, setEmail] = useState('');
+  const estado = useLocation().state;
+  const aviso = estado?.aviso; // ex.: sessão expirada, senha alterada
+  const [email, setEmail] = useState(estado?.email ?? '');
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
   const navegar = useNavigate();
-  const aviso = useLocation().state?.aviso; // ex.: sessão expirada, senha alterada
 
   async function seguir() {
     const eu = await api.get('/api/eu');
@@ -21,7 +22,7 @@ export default function Entrar() {
     navegar(eu.tipo === 'cliente' ? '/portal' : '/painel');
   }
 
-  // Convite do cliente: o link do Supabase volta com a sessão já criada.
+  // Quem já está com a sessão aberta vai direto para a própria área.
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => { if (data.session) seguir().catch((err) => { if (err.status === 401) encerrarSessao(); else setErro(err.message); }); });
     // eslint-disable-next-line react-hooks/exhaustive-deps

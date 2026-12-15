@@ -50,6 +50,13 @@
       "when": 1795274875587,
       "tag": "0006_descricao_financeiro",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797349259127,
+      "tag": "0007_convite",
+      "breakpoints": true
     }
   ]
 }

@@ -4,7 +4,7 @@ import { sql } from 'drizzle-orm';
 import { limiteEnvio } from '../db/schema.js';
 import { erros } from './erros.js';
 
-export const LIMITES = Object.freeze({ cadastroPorIp: 5, cadastroPorEmail: 3, orcamentoPorIp: 20 });
+export const LIMITES = Object.freeze({ cadastroPorIp: 5, cadastroPorEmail: 3, orcamentoPorIp: 20, convitePorIp: 60 });
 
 export function ipDaRequisicao(request) {
   const fwd = request.headers.get('x-forwarded-for') ?? '';

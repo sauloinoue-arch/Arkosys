@@ -62,7 +62,9 @@ consumirá esta mesma API na Fase 3, sem nada novo a construir além de um usuá
 | GET | /api/alertas | contratos:ler | alertas internos |
 | GET | /api/usuarios | usuarios:administrar | listar |
 | POST | /api/usuarios/:id/ativo | usuarios:administrar | ativar/desativar |
-| POST | /api/contatos/:id/liberar-acesso | usuarios:administrar | gerar convite do cliente (o sócio envia) |
+| POST | /api/contatos/:id/liberar-acesso | usuarios:administrar | gerar ou reemitir o convite do cliente (o sócio envia); invalida os anteriores |
+| POST | /api/publico/convite/consultar | pública | diz se o convite vale e para qual e-mail; não consome |
+| POST | /api/publico/convite/definir-senha | pública | define a senha e consome o convite |
 | GET | /api/publico/precos | público | tabela de preços vigente |
 | POST | /api/publico/cadastro | público, limitado | cadastro antes do orçamento |
 | POST | /api/publico/orcamento | público, limitado | orçamento calculado no servidor |

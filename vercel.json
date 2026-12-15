@@ -45,6 +45,10 @@
       "destination": "/app"
     },
     {
+      "source": "/convite",
+      "destination": "/app"
+    },
+    {
       "source": "/trocar-senha",
       "destination": "/app"
     }

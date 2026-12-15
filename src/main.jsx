@@ -6,6 +6,12 @@ import './index.css';
 // Camada de vidro importada por último para prevalecer sobre os estilos de componente.
 import './vidro.css';
 
+// Link de autenticação do próprio Supabase (ex.: convite antigo): descarta o que veio no endereço e
+// mostra a tela que explica como pedir um convite novo.
+if (/[#&](error_code|error_description|access_token|refresh_token)=/.test(window.location.hash)) {
+  window.history.replaceState(null, '', '/convite');
+}
+
 const app = (
   <React.StrictMode>
     <BrowserRouter>

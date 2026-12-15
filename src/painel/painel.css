@@ -89,6 +89,11 @@
   .pn-conteudo .btn-primary, .pn-conteudo .btn-primary:hover { transform: none; transition: none; }
 }
 
+.pn-convite { display: flex; gap: var(--spacing-2); margin: var(--spacing-2) 0; }
+.pn-convite .pn-copiar { flex: 1; min-width: 0; }
+.pn-convite .btn-primary { flex-shrink: 0; }
+@media (max-width: 600px) { .pn-convite { flex-direction: column; } }
+
 /* Tabelas do portal viram cartões no celular. */
 @media (max-width: 600px) {
   .pn-tabela-cartoes thead { display: none; }

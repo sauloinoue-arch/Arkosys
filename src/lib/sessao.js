@@ -6,6 +6,9 @@ import { createClient } from '@supabase/supabase-js';
 export const supabase = typeof window === 'undefined' ? null : createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+  // O sistema não usa link de login do Supabase. Sem isto, abrir um link com sessão embutida trocaria,
+  // em silêncio, a conta de quem está no painel.
+  { auth: { detectSessionInUrl: false } },
 );
 
 export async function tokenAtual() {

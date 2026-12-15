@@ -1,15 +1,28 @@
 // Usuários: sessão atual, troca obrigatória de senha, configuração inicial dos sócios,
 // ativação/desativação e liberação de acesso do cliente ao portal (R2).
+import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { asc, eq } from 'drizzle-orm';
-import { contato, contrato, evento, usuario, usuarioEscopo } from '../db/schema.js';
+import { contato, contrato, convite, evento, usuario, usuarioEscopo } from '../db/schema.js';
 import { ESCOPOS_PADRAO } from '../core/escopos.js';
 import { erros, ErroApi } from '../core/erros.js';
 import { validar, UUID_RE } from '../core/validar.js';
+import { abrirConvite, emitirConvite } from '../core/convite.js';
+import { consumirLimite, ipDaRequisicao, LIMITES } from '../core/limite.js';
+import { urlPublica } from '../core/url-publica.js';
 
 // Decisão técnica: mínimo de 12 caracteres para a senha definitiva.
 const SENHA_MINIMA = 12;
-const esquemaSenha = z.object({ novaSenha: z.string().min(SENHA_MINIMA, `A senha precisa de pelo menos ${SENHA_MINIMA} caracteres.`).max(128) });
+const esquemaSenha = z.object({
+  novaSenha: z.string(`A senha precisa de pelo menos ${SENHA_MINIMA} caracteres.`)
+    .min(SENHA_MINIMA, `A senha precisa de pelo menos ${SENHA_MINIMA} caracteres.`)
+    .refine((v) => Buffer.byteLength(v) <= 72, 'A senha é longa demais (máximo de 72 caracteres).'), // limite do bcrypt
+});
+function validarSenha(dados) {
+  const { novaSenha } = validar(esquemaSenha, dados);
+  if (/^(.)\1+$|^1234567/.test(novaSenha)) throw erros.validacao('Senha fraca demais.', 'novaSenha');
+  return novaSenha;
+}
 
 // Sócios iniciais informados pelo usuário em 19/11/2026. Nome = área (os nomes pessoais não foram informados).
 const SOCIOS_INICIAIS = [
@@ -28,10 +41,9 @@ export const rotasUsuarios = [
   },
   {
     metodo: 'POST', caminho: '/api/eu/senha', escopo: null, escrita: true, permiteSenhaProvisoria: true,
-    operacao: 'trocar_senha',
+    operacao: 'trocar_senha', camposSecretos: ['novaSenha'],
     async executar({ db, consumidor, dados, autenticacaoAdmin, registrar }) {
-      const { novaSenha } = validar(esquemaSenha, dados);
-      if (/^(\d)\1+$|^1234567/.test(novaSenha)) throw erros.validacao('Senha fraca demais.', 'novaSenha');
+      const novaSenha = validarSenha(dados);
       await autenticacaoAdmin.trocarSenha(consumidor.id, novaSenha);
       await db.update(usuario).set({ deveTrocarSenha: false }).where(eq(usuario.id, consumidor.id));
       // O evento registra QUE a senha mudou, nunca a senha.
@@ -87,27 +99,78 @@ export const rotasUsuarios = [
   },
   {
     // Acesso do cliente ao portal: só por decisão de um sócio, e só depois do contrato assinado.
+    // Enquanto o cliente não define a senha, a mesma ação reemite o convite e invalida os anteriores.
     // Gera o link de convite; o sócio envia (o sistema não envia nada ao cliente).
     metodo: 'POST', caminho: '/api/contatos/:id/liberar-acesso', escopo: 'usuarios:administrar', escrita: true,
     operacao: 'liberar_acesso_cliente', statusCriacao: 201,
-    async executar({ db, params, consumidor, autenticacaoAdmin, registrar, env }) {
+    async executar({ db, params, consumidor, autenticacaoAdmin, registrar, env, agora }) {
       if (!UUID_RE.test(params.id)) throw erros.naoEncontrado('Contato');
-      const [c] = await db.select().from(contato).where(eq(contato.id, params.id));
+      const origem = urlPublica(env); // antes de qualquer gravação
+      // Trava o contato: dois cliques simultâneos não criam dois usuários nem dois convites válidos.
+      const [c] = await db.select().from(contato).where(eq(contato.id, params.id)).for('update');
       if (!c) throw erros.naoEncontrado('Contato');
       if (!c.email) throw erros.validacao('O contato não tem e-mail cadastrado.', 'email');
       const contratos = await db.select({ id: contrato.id }).from(contrato).where(eq(contrato.contatoId, c.id));
       if (contratos.length === 0) throw erros.conflito('O acesso só pode ser liberado depois do contrato assinado.', 'contrato');
+
       const [existe] = await db.select().from(usuario).where(eq(usuario.email, c.email));
-      if (existe) throw erros.conflito('Este e-mail já tem acesso.', 'email');
-      const { id, link } = await autenticacaoAdmin.gerarConvite(c.email, `${env.URL_PUBLICA ?? ''}/entrar`);
-      await db.insert(usuario).values({
-        id, nome: c.nome, email: c.email, tipo: 'cliente', clienteId: c.id, liberadoPor: consumidor.id, liberadoEm: new Date(),
-        deveTrocarSenha: true, // o convidado define a própria senha no primeiro acesso
-      });
-      await db.insert(usuarioEscopo).values(ESCOPOS_PADRAO.cliente.map((escopo) => ({ usuarioId: id, escopo })));
-      await registrar({ entidade: 'usuario', entidadeId: id, acao: 'liberar_acesso_cliente', depois: { contatoId: c.id, email: c.email } });
-      // O link não entra no registro de eventos nem na resposta guardada para idempotência.
-      return { usuarioId: id, linkConvite: link, instrucao: 'Envie este link ao cliente pelo WhatsApp ou e-mail da Arkosys. Ele vale uma vez.', _naoGuardar: ['linkConvite'] };
+      if (existe && (existe.tipo !== 'cliente' || existe.clienteId !== c.id)) throw erros.conflito('Este e-mail já pertence a outro acesso do sistema.', 'email');
+      if (existe && !existe.ativo) throw erros.conflito('O acesso deste cliente está desativado. Reative em Usuários antes de gerar o convite.', 'email');
+      if (existe && !existe.deveTrocarSenha) throw erros.conflito('Este cliente já definiu a senha e já tem acesso ao portal.', 'email');
+
+      let id = existe?.id;
+      let criadoAgora = false;
+      if (!id) {
+        // Senha aleatória que ninguém conhece: a conta só passa a funcionar quando o cliente define a dele.
+        ({ id } = await autenticacaoAdmin.criarUsuario(c.email, randomBytes(32).toString('base64url')));
+        criadoAgora = true;
+      }
+      try {
+        if (criadoAgora) {
+          await db.insert(usuario).values({
+            id, nome: c.nome, email: c.email, tipo: 'cliente', clienteId: c.id, liberadoPor: consumidor.id, liberadoEm: agora,
+            deveTrocarSenha: true, // bloqueia tudo até o cliente definir a senha pelo convite
+          });
+          await db.insert(usuarioEscopo).values(ESCOPOS_PADRAO.cliente.map((escopo) => ({ usuarioId: id, escopo })));
+        }
+        const novo = await emitirConvite(db, { usuarioId: id, criadoPor: consumidor.id, agora, origem });
+        await registrar({
+          entidade: 'usuario', entidadeId: id, acao: criadoAgora ? 'liberar_acesso_cliente' : 'reemitir_convite',
+          depois: { contatoId: c.id, email: c.email, conviteId: novo.id, expiraEm: novo.expiraEm, convitesInvalidados: novo.revogados },
+        });
+        // O link não entra no registro de eventos nem na resposta guardada para idempotência.
+        return {
+          usuarioId: id, linkConvite: novo.link, expiraEm: novo.expiraEm,
+          instrucao: 'Envie este link ao cliente pelo WhatsApp ou e-mail da Arkosys. Ele vale uma vez.', _naoGuardar: ['linkConvite'],
+        };
+      } catch (e) {
+        if (criadoAgora) await autenticacaoAdmin.excluirUsuario(id).catch(() => {});
+        throw e;
+      }
+    },
+  },
+  {
+    // POST para o token ir no corpo: em endereço ele ficaria nos registros de acesso. Só lê; não consome o convite.
+    metodo: 'POST', caminho: '/api/publico/convite/consultar', publica: true, lerCorpo: true,
+    async executar({ db, dados, agora, request }) {
+      await consumirLimite(db, `convite-ip:${ipDaRequisicao(request)}`, LIMITES.convitePorIp, agora);
+      const { convite: c, usuario: u } = await abrirConvite(db, dados?.token, agora);
+      return { email: u.email, expiraEm: c.expiraEm, senhaMinima: SENHA_MINIMA };
+    },
+  },
+  {
+    metodo: 'POST', caminho: '/api/publico/convite/definir-senha', publica: true, escrita: true,
+    operacao: 'definir_senha_convite', camposSecretos: ['token', 'novaSenha'],
+    consumidorPublico: (request) => ({ id: null, tipo: 'publico', chaveLimite: ipDaRequisicao(request) }),
+    async executar({ db, dados, agora, autenticacaoAdmin, registrar }) {
+      const { usuario: u, convite: c } = await abrirConvite(db, dados?.token, agora, { travar: true });
+      // Validada antes de consumir: senha recusada não gasta o convite.
+      const novaSenha = validarSenha({ novaSenha: dados?.novaSenha });
+      await autenticacaoAdmin.trocarSenha(u.id, novaSenha);
+      await db.update(convite).set({ usadoEm: agora }).where(eq(convite.id, c.id));
+      await db.update(usuario).set({ deveTrocarSenha: false }).where(eq(usuario.id, u.id));
+      await registrar({ entidade: 'usuario', entidadeId: u.id, acao: 'definir_senha_convite', depois: { conviteId: c.id } });
+      return { ok: true, email: u.email };
     },
   },
 ];

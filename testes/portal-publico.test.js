@@ -23,7 +23,7 @@ const armazenamento = {
 const autenticacaoAdmin = {
   async criarUsuario() { return { id: randomUUID() }; },
   async trocarSenha(id, senha) { senhasTrocadas.push({ id, senha }); },
-  async gerarConvite() { return { id: randomUUID(), link: 'https://t/convite?token=segredo' }; },
+  async excluirUsuario() {},
 };
 
 before(async () => {
@@ -135,14 +135,15 @@ test('Liberar acesso: só após contrato; link não fica guardado; cliente só v
   const chave = randomUUID();
   const lib = await chamar('POST', `/api/contatos/${clientes[0].contatoId}/liberar-acesso`, { quem: socio, corpo: {}, chave });
   assert.equal(lib.status, 201);
-  assert.match(lib.corpo.linkConvite, /^https:/);
+  assert.match(lib.corpo.linkConvite, /^https:\/\/t\/convite#[\w-]{43}$/);
   const repetida = await chamar('POST', `/api/contatos/${clientes[0].contatoId}/liberar-acesso`, { quem: socio, corpo: {}, chave });
   assert.equal(repetida.corpo.linkConvite, undefined, 'o link não é devolvido de novo nem guardado');
 
   const cliente1 = lib.corpo.usuarioId;
   // O convidado precisa definir a própria senha antes de ver o portal.
   assert.equal((await chamar('GET', '/api/portal/meu-projeto', { quem: cliente1 })).corpo.codigo, 'troca_de_senha_obrigatoria');
-  await chamar('POST', '/api/eu/senha', { quem: cliente1, corpo: { novaSenha: 'Cliente-Barbearia-2026' } });
+  const definida = await chamar('POST', '/api/publico/convite/definir-senha', { corpo: { token: lib.corpo.linkConvite.split('#')[1], novaSenha: 'Cliente-Barbearia-2026' } });
+  assert.equal(definida.status, 200, JSON.stringify(definida.corpo));
   const meu = await chamar('GET', '/api/portal/meu-projeto', { quem: cliente1 });
   assert.equal(meu.corpo.projetos.length, 1);
   assert.equal(meu.corpo.projetos[0].objeto, 'Sistema de c1@exemplo.com');

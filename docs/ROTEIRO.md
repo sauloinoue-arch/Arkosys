@@ -1,7 +1,7 @@
 # Roteiro de testes e publicação — Fase 1
 
 ## 1. Testes automáticos (antes de cada envio ao GitHub)
-`npm install` e depois `npm test`. Devem passar todos (52 em 15/12/2026). Rodam contra um Postgres
+`npm install` e depois `npm test`. Devem passar todos (62 em 15/12/2026). Rodam contra um Postgres
 em memória com as mesmas migrações de produção. Cobrem: R1 a R5, funil, prazos do contrato,
 ciclo completo do contrato, documentos, portal (isolamento entre clientes), rotas públicas e limites.
 
@@ -30,6 +30,8 @@ ciclo completo do contrato, documentos, portal (isolamento entre clientes), rota
 - Variáveis (Vercel → Settings → Environment Variables): `DATABASE_URL` e `SUPABASE_SECRET_KEY` (Secret),
   `SUPABASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `URL_PUBLICA`, `VITE_WHATSAPP_ARKOSYS`.
 - Mudança de banco: alterar `server/db/schema.js`, rodar `npm run db:gerar` e aplicar a migração gerada.
+- `URL_PUBLICA`: endereço HTTPS usado no link de convite. Ausente, sem HTTPS ou local em implantação na Vercel = o sistema recusa gerar o convite.
+- Convite do portal é do próprio sistema (`server/core/convite.js`): 72 h, uso único, consumido só ao definir a senha. Não usar links do Supabase Auth.
 - Credenciais nunca entram no repositório nem nos logs (Restrição 11).
 
 ## 4. Antes de ir para arkosys.com.br (implantação)
@@ -41,5 +43,6 @@ ciclo completo do contrato, documentos, portal (isolamento entre clientes), rota
 - [ ] Termos de uso (`/terms`) aprovados pelo jurídico (hoje é rascunho, como o aviso de privacidade).
 - [ ] Decidir sobre o Google Analytics do site anterior (G-43FKDXF4XF): não foi migrado; se voltar, precisa constar no aviso de privacidade.
 - [ ] Domínio: adicionar `www.arkosys.com.br` (principal) e `arkosys.com.br` na Vercel e trocar só os registros `@` e `www` na zona da Hostinger.
-- [ ] No Supabase Auth, endereço do site e de redirecionamento apontando para o domínio final.
+- [ ] No Supabase Auth, Site URL e Redirect URLs apontando para o domínio final (o sistema não depende deles, mas o padrão do Supabase é localhost).
+- [ ] Trocar `URL_PUBLICA` na Vercel para o domínio final.
 - [ ] Apagar a variável `SENHA_INICIAL` depois da configuração inicial.

@@ -51,6 +51,18 @@ export const usuarioEscopo = pgTable('usuario_escopo', {
   escopo: text('escopo').notNull(),
 }, (t) => [primaryKey({ columns: [t.usuarioId, t.escopo] })]);
 
+// Convite do portal: só o hash do token. Ver server/core/convite.js.
+export const convite = pgTable('convite', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  usuarioId: uuid('usuario_id').notNull().references(() => usuario.id),
+  tokenHash: text('token_hash').notNull(),
+  criadoPor: uuid('criado_por'),
+  criadoEm: criadoEm(),
+  expiraEm: timestamp('expira_em', { withTimezone: true }).notNull(),
+  usadoEm: timestamp('usado_em', { withTimezone: true }),
+  revogadoEm: timestamp('revogado_em', { withTimezone: true }),
+}, (t) => [uniqueIndex('convite_token_hash_uq').on(t.tokenHash), index('convite_usuario_idx').on(t.usuarioId)]);
+
 // ---------- Comercial (R3) ----------
 export const contato = pgTable('contato', {
   id: uuid('id').primaryKey().defaultRandom(),

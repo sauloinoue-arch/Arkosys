@@ -1,7 +1,7 @@
 // Contatos (R3: origem obrigatória e id externo da conversa).
 import { z } from 'zod';
 import { desc, eq } from 'drizzle-orm';
-import { contato, oportunidade } from '../db/schema.js';
+import { contato, oportunidade, usuario } from '../db/schema.js';
 import { erros } from '../core/erros.js';
 import { validar } from '../core/validar.js';
 import { ESTADOS_ENTRADA, proximosEstados } from '../regras/funil.js';
@@ -59,8 +59,12 @@ export const rotasContatos = [
       const contratos = await db.select({ id: contrato.id, oportunidadeId: contrato.oportunidadeId, estadoProjeto: contrato.estadoProjeto })
         .from(contrato).where(eq(contrato.contatoId, c.id));
       const orcamentos = await db.select().from(orcamento).where(eq(orcamento.contatoId, c.id));
+      const [acesso] = c.email ? await db.select({ ativo: usuario.ativo, pendente: usuario.deveTrocarSenha, clienteId: usuario.clienteId })
+        .from(usuario).where(eq(usuario.email, c.email)) : [];
       return {
         contato: c,
+        // null = nunca liberado; 'convite_pendente' = pode gerar novo convite; 'ativo' = senha já definida.
+        acessoPortal: acesso?.clienteId !== c.id ? null : !acesso.ativo ? 'desativado' : acesso.pendente ? 'convite_pendente' : 'ativo',
         oportunidades: ops.map((o) => ({ ...o, proximosEstados: proximosEstados(o), podeRegistrarContrato: o.estado === 'proposta_contrato_enviados' })),
         contratos, orcamentos, podeLiberarAcesso: contratos.length > 0 && Boolean(c.email),
       };

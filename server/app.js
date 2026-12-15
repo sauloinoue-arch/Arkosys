@@ -70,7 +70,7 @@ export function criarApp({ db, resolverConsumidor, armazenamento = null, autenti
       }
 
       let dados = null;
-      if (rota.escrita) {
+      if (rota.escrita || rota.lerCorpo) {
         try { dados = await request.json(); } catch { throw erros.validacao('Corpo JSON inválido.', null); }
       }
       const via = definirVia(consumidor, request.headers.get('x-via'));
@@ -82,7 +82,8 @@ export function criarApp({ db, resolverConsumidor, armazenamento = null, autenti
         consumidor: consumidor ?? rota.consumidorPublico(request),
         chave: request.headers.get('idempotency-key'),
         operacao: rota.operacao,
-        dados: { params, dados },
+        // Entra no hash de idempotência guardado no banco: senha e token ficam de fora, nem como hash.
+        dados: { params, dados: semSegredos(dados, rota.camposSecretos) },
         via,
         executar: (tx, registrar) => rota.executar({ ...ctx, db: tx, registrar }),
       });
@@ -112,6 +113,11 @@ export function criarApp({ db, resolverConsumidor, armazenamento = null, autenti
     }
   }
   return { handle };
+}
+
+function semSegredos(dados, campos = []) {
+  if (!dados || campos.length === 0) return dados;
+  return Object.fromEntries(Object.entries(dados).filter(([k]) => !campos.includes(k)));
 }
 
 // R4 "por qual via": a via não é escolhida livremente pelo chamador.

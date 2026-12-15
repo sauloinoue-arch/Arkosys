@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, baixarArquivo, dataBr, dataHoraBr, enviarArquivo, reais, ROTULOS } from '../lib/api.js';
 import { dataHoraFortaleza, faltaParaContrato, validarMudancaDeEstado } from '../lib/formulario.js';
+import CampoConvite from './CampoConvite.jsx';
 import { Acao, avisar, BotaoConfirmar, Carregando, Erro, Etiqueta, useCarregar } from './comum.jsx';
 
 const TIPOS_DOC = Object.entries(ROTULOS.documento);
@@ -71,7 +72,7 @@ export default function Contato() {
 
   if (carregando) return <Carregando />;
   if (!dados) return <Erro mensagem={erro} />;
-  const { contato: c, oportunidades, contratos, orcamentos, podeLiberarAcesso } = dados;
+  const { contato: c, oportunidades, contratos, orcamentos, podeLiberarAcesso, acessoPortal } = dados;
   return (
     <section>
       <Link to="/painel/funil">← Funil</Link>
@@ -130,11 +131,20 @@ export default function Contato() {
       <div className="pn-cartao">
         <h2>Acesso do cliente ao portal</h2>
         {!podeLiberarAcesso && <p className="pn-mudo">Disponível depois do contrato assinado e com e-mail cadastrado.</p>}
-        {podeLiberarAcesso && !convite && <BotaoConfirmar rotulo="Liberar acesso" className="btn-primary" texto="Liberar acesso ao portal para este cliente? Será gerado um link de convite para você enviar." aoConfirmar={liberar} sucesso="Acesso liberado. Copie o link de convite." />}
+        {podeLiberarAcesso && !convite && acessoPortal === 'ativo' && <p>O cliente já definiu a senha e tem acesso ao portal.</p>}
+        {podeLiberarAcesso && !convite && acessoPortal === 'desativado' && <p>O acesso deste cliente está desativado. Para liberar de novo, reative em Usuários.</p>}
+        {podeLiberarAcesso && !convite && acessoPortal === 'convite_pendente' && (
+          <>
+            <p className="pn-mudo">Acesso liberado, mas o cliente ainda não definiu a senha.</p>
+            <BotaoConfirmar rotulo="Gerar novo convite" className="btn-primary" texto="Gerar novo convite para este cliente? O link anterior deixa de funcionar." aoConfirmar={liberar} sucesso="Acesso liberado. Copie o link de convite." />
+          </>
+        )}
+        {podeLiberarAcesso && !convite && !acessoPortal && <BotaoConfirmar rotulo="Liberar acesso" className="btn-primary" texto="Liberar acesso ao portal para este cliente? Será gerado um link de convite para você enviar." aoConfirmar={liberar} sucesso="Acesso liberado. Copie o link de convite." />}
         {convite && (
           <div>
             <p>{convite.instrucao}</p>
-            <input className="pn-copiar" readOnly value={convite.linkConvite} onFocus={(e) => e.target.select()} />
+            <CampoConvite link={convite.linkConvite} />
+            <p className="pn-mudo">Válido até {dataHoraBr(convite.expiraEm)}.</p>
             <p className="pn-mudo">Este link aparece só agora. Ele não fica guardado no sistema.</p>
           </div>
         )}
