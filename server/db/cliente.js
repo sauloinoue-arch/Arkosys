@@ -6,12 +6,22 @@ import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import * as schema from './schema.js';
 
+// Por que cada opção existe (incidente de 15/12/2026: login com "Erro interno." e telas travadas 300 s):
+// - max_pipeline 1: por padrão o postgres.js envia a próxima consulta sem esperar o fim da anterior, na
+//   mesma conexão. No pooler em modo transação (porta 6543) isso mistura mensagens e a consulta nunca
+//   termina. Cada conexão passa a ter uma consulta por vez; max 3 mantém o paralelismo das telas.
+// - query_timeout / queue_timeout / connect_timeout (segundos): se o banco não responder, a chamada falha
+//   logo e a conexão presa é descartada, em vez de segurar a função até o limite da Vercel.
+export const OPCOES_CONEXAO = Object.freeze({
+  prepare: false, max: 3, max_pipeline: 1, idle_timeout: 20, connect_timeout: 10, query_timeout: 12, queue_timeout: 12,
+});
+
 let instancia;
 export function obterDb(env = process.env) {
   if (!env.DATABASE_URL) throw new Error('DATABASE_URL não configurada');
   if (!instancia) {
     validarEndereco(env.DATABASE_URL);
-    const sql = postgres(env.DATABASE_URL, { prepare: false, max: 1 });
+    const sql = postgres(env.DATABASE_URL, { ...OPCOES_CONEXAO });
     instancia = drizzle(sql, { schema });
   }
   return instancia;

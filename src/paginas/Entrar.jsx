@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/sessao.js';
 import { api } from '../lib/api.js';
+// Embutido no código (vite.config.js, assetsInlineLimit): aparece mesmo se a imagem separada não carregar.
+import logo from '../assets/logo-login.png';
 import '../painel/painel.css';
 
 export default function Entrar() {
@@ -34,10 +36,7 @@ export default function Entrar() {
   return (
     <div className="pn-centro">
       <form className="pn-cartao pn-form" onSubmit={entrar}>
-        <picture>
-          <source srcSet="/images/logo-circulo-512.webp" type="image/webp" />
-          <img src="/images/logo-circulo-512.png" alt="Arkosys Tech Solutions" className="pn-logo-login" width="132" height="132" />
-        </picture>
+        <img src={logo} alt="Arkosys Tech Solutions" className="pn-logo-login" width="132" height="132" />
         <h1>Área restrita</h1>
         <label>E-mail<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" /></label>
         <label>Senha<input type="password" required value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" /></label>

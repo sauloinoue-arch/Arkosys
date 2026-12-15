@@ -22,5 +22,6 @@ export const erros = {
   documentoObrigatorio: (tipo) => new ErroApi(409, 'documento_obrigatorio_ausente', `Falta anexar o documento "${tipo}".`),
   conflito: (mensagem, campo) => new ErroApi(409, 'conflito', mensagem, campo),
   trocaDeSenha: () => new ErroApi(403, 'troca_de_senha_obrigatoria', 'Troque a senha inicial antes de continuar.'),
+  bancoIndisponivel: () => new ErroApi(503, 'banco_indisponivel', 'O banco de dados demorou a responder. Tente de novo em alguns segundos.'),
   limite: () => new ErroApi(429, 'limite_de_envios', 'Muitas tentativas. Tente novamente mais tarde.'),
 };

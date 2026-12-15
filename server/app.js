@@ -16,6 +16,10 @@ import { rotasPortal } from './rotas/portal.js';
 import { rotasAuditoria } from './rotas/auditoria.js';
 import { tratarMcp } from './mcp.js';
 
+// Falhas de conexão ou de tempo do banco (nomes do postgres.js e códigos do Postgres).
+const CODIGOS_BANCO_INDISPONIVEL = new Set(['QUERY_TIMEOUT', 'QUEUE_TIMEOUT', 'CONNECT_TIMEOUT', 'CONNECTION_DESTROYED',
+  'CONNECTION_CLOSED', 'CONNECTION_ENDED', 'ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', '57014', '57P01', '53300']);
+
 const json = (status, corpo) => new Response(JSON.stringify(corpo), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
 });
@@ -96,6 +100,7 @@ export function criarApp({ db, resolverConsumidor, armazenamento = null, autenti
       const codigo = e?.cause?.code ?? e?.code ?? 'sem_codigo';
       const nossa = String(e?.message ?? '').startsWith('DATABASE_URL') ? e.message : '';
       console.error('[api] erro inesperado | código:', codigo, nossa);
+      if (CODIGOS_BANCO_INDISPONIVEL.has(codigo)) { const b = erros.bancoIndisponivel(); return json(b.status, b.corpo()); }
       return json(500, { codigo: 'erro_interno', mensagem: 'Erro interno.', campo: null });
     }
   }

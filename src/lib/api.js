@@ -24,7 +24,13 @@ async function requisitar(metodo, caminho, { corpo, chave, duracaoMs, publico = 
   }
   if (metodo !== 'GET') headers['idempotency-key'] = chave ?? crypto.randomUUID();
   if (duracaoMs) headers['x-duracao-preenchimento-ms'] = String(Math.round(duracaoMs));
-  const r = await fetch(caminho, { method: metodo, headers, body: corpo === undefined ? undefined : JSON.stringify(corpo) });
+  const enviar = () => fetch(caminho, { method: metodo, headers, body: corpo === undefined ? undefined : JSON.stringify(corpo) });
+  let r = await enviar();
+  // Leitura com banco momentaneamente indisponível: uma nova tentativa. Escrita nunca é repetida sozinha.
+  if (r.status === 503 && metodo === 'GET') {
+    await new Promise((ok) => setTimeout(ok, 800));
+    r = await enviar();
+  }
   const json = await r.json().catch(() => ({}));
   if (!r.ok) throw new ErroDaApi(r.status, json);
   return json;
