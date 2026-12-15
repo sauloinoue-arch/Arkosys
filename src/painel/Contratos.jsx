@@ -12,6 +12,13 @@ export function Contratos() {
     <section>
       <h1>Contratos</h1>
       {carregando && <Carregando />}<Erro mensagem={erro} />
+      {dados && (dados.itens ?? []).length === 0 && (
+        <div className="pn-cartao" data-testid="contratos-vazio">
+          <p><strong>Nenhum contrato registrado ainda.</strong></p>
+          <p>O contrato é registrado na ficha do contato: avance a oportunidade até "Proposta e contrato enviados" em "Novo estado" e use o botão "Registrar contrato assinado". Antes, envie o PDF do contrato assinado na pasta do cliente (tipo "Contrato").</p>
+          <p><Link to="/painel/funil">Abrir o Funil e escolher o contato</Link></p>
+        </div>
+      )}
       <table className="pn-tabela">
         <thead><tr><th>Cliente</th><th>Objeto</th><th>Valor</th><th>Situação</th><th>Entrega prevista</th><th>Fim da garantia</th></tr></thead>
         <tbody>

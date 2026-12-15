@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, baixarArquivo, dataBr, dataHoraBr, enviarArquivo, reais, ROTULOS } from '../lib/api.js';
-import { dataHoraFortaleza, validarMudancaDeEstado } from '../lib/formulario.js';
+import { dataHoraFortaleza, faltaParaContrato, validarMudancaDeEstado } from '../lib/formulario.js';
 import { Acao, avisar, BotaoConfirmar, Carregando, Erro, Etiqueta, useCarregar } from './comum.jsx';
 
 const TIPOS_DOC = Object.entries(ROTULOS.documento);
@@ -109,6 +109,7 @@ export default function Contato() {
             />
           )}
           {o.podeRegistrarContrato && <Link className="btn-primary" to={`/painel/oportunidades/${o.id}/contrato`}>Registrar contrato assinado</Link>}
+          {faltaParaContrato(o) && <p className="pn-mudo" data-testid="falta-para-contrato">{faltaParaContrato(o)}</p>}
           {contratos.filter((k) => k.oportunidadeId === o.id).map((k) => (
             <p key={k.id}><Link to={`/painel/contratos/${k.id}`}>Ver contrato — {ROTULOS.projeto[k.estadoProjeto]}</Link></p>
           ))}

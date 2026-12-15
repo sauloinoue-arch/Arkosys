@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, cronometro, ROTULOS } from '../lib/api.js';
 import { Carregando, Erro, paraCentavos, useCarregar } from './comum.jsx';
+import { faltaParaContrato, MENSAGEM_SOMA_PARCELAS, somaDasParcelasConfere } from '../lib/formulario.js';
 
 // Registro do contrato assinado. Os valores sugeridos (30 dias de prazo, 30 de garantia,
 // 50% + 50% com 5 dias úteis após o aceite) são os do contrato do 1º cliente e podem ser alterados.
@@ -23,6 +24,16 @@ export default function NovoContrato() {
 
   if (opsCarregadas.carregando) return <Carregando />;
   if (!op) return <Erro mensagem={opsCarregadas.erro || 'Oportunidade não encontrada.'} />;
+  const falta = faltaParaContrato(op);
+  if (falta || op.estado === 'contrato_assinado') {
+    return (
+      <section>
+        <Link to={`/painel/contatos/${op.contatoId}`}>← Contato</Link>
+        <h1>Registrar contrato assinado</h1>
+        <p className="pn-erro">{falta ?? 'Esta oportunidade já tem contrato registrado.'}</p>
+      </section>
+    );
+  }
   const contratosConfirmados = (docs.dados?.itens ?? []).filter((d) => d.tipo === 'contrato' && d.confirmado);
   const mudarParcela = (i, campo, valor) => setParcelas(parcelas.map((p, j) => (i === j ? { ...p, [campo]: valor } : p)));
 
@@ -30,10 +41,14 @@ export default function NovoContrato() {
     e.preventDefault();
     setErro(''); setEnviando(true);
     try {
+      const totalCentavos = paraCentavos(f.valorTotal);
+      const parcelasCentavos = parcelas.map((p) => paraCentavos(p.valor));
+      // Mesma regra da API, conferida antes de enviar: nada é gravado se a soma não bate.
+      if (!somaDasParcelasConfere(totalCentavos, parcelasCentavos)) { setErro(MENSAGEM_SOMA_PARCELAS); setEnviando(false); return; }
       const r = await api.post('/api/contratos', {
-        oportunidadeId: id, objeto: f.objeto, valorTotalCentavos: paraCentavos(f.valorTotal), dataAssinatura: f.dataAssinatura,
+        oportunidadeId: id, objeto: f.objeto, valorTotalCentavos: totalCentavos, dataAssinatura: f.dataAssinatura,
         prazoDiasCorridos: Number(f.prazoDiasCorridos), diasGarantia: Number(f.diasGarantia), documentoContratoId: f.documentoContratoId,
-        parcelas: parcelas.map((p) => ({ descricao: p.descricao, valorCentavos: paraCentavos(p.valor), gatilho: p.gatilho, diasUteisAposGatilho: Number(p.diasUteisAposGatilho) })),
+        parcelas: parcelas.map((p, i) => ({ descricao: p.descricao, valorCentavos: parcelasCentavos[i], gatilho: p.gatilho, diasUteisAposGatilho: Number(p.diasUteisAposGatilho) })),
       }, { duracaoMs: fim() });
       navegar(`/painel/contratos/${r.contrato.id}`);
     } catch (err) { setErro(err.message); setEnviando(false); }

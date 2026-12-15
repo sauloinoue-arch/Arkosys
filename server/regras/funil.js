@@ -7,8 +7,11 @@ export const ESTADOS_ENTRADA = Object.freeze({
   outros: 'contato_recebido',     // pelos demais canais, lançado à mão
 });
 
+// 'cadastro_site' também vai direto para 'reuniao_agendada' (como 'contato_recebido'): quem se
+// cadastrou no site sem gerar orçamento ficava sem caminho até o contrato, porque
+// 'orcamento_gerado' só é criado pelo simulador (reteste 15/12/2026: nenhum estado sem saída).
 const SEQUENCIA = {
-  cadastro_site: ['orcamento_gerado'],
+  cadastro_site: ['orcamento_gerado', 'reuniao_agendada'],
   orcamento_gerado: ['reuniao_agendada'],
   contato_recebido: ['reuniao_agendada'],
   reuniao_agendada: ['reuniao_realizada'],
