@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { campoFaltando, dataHoraFortaleza, destinoDaFalha, validarMudancaDeEstado } from '../src/lib/formulario.js';
+import { campoFaltando, dataHoraFortaleza, destinoDaFalha, faltaParaContrato, MENSAGEM_SOMA_PARCELAS, somaDasParcelasConfere, validarMudancaDeEstado } from '../src/lib/formulario.js';
 import { proximosEstados } from '../server/regras/funil.js';
 import { criarApp } from '../server/app.js';
 
@@ -22,7 +22,8 @@ test('Data da reunião: horário de Fortaleza em qualquer fuso do aparelho', () 
 
 test('Funil: quem aguarda retorno do orçamento pode voltar; orçamento não é criado à mão', () => {
   assert.deepEqual(proximosEstados({ estado: 'aguardando_retorno', estadoAnterior: 'orcamento_gerado' }).sort(), ['desistiu', 'orcamento_gerado']);
-  assert.deepEqual(proximosEstados({ estado: 'cadastro_site' }).sort(), ['aguardando_retorno', 'desistiu']);
+  // Cadastro no site sem orçamento agenda reunião direto (antes ficava sem saída até o contrato).
+  assert.deepEqual(proximosEstados({ estado: 'cadastro_site' }).sort(), ['aguardando_retorno', 'desistiu', 'reuniao_agendada']);
   assert.deepEqual(proximosEstados({ estado: 'orcamento_gerado' }).sort(), ['aguardando_retorno', 'desistiu', 'reuniao_agendada']);
   assert.deepEqual(proximosEstados({ estado: 'contrato_assinado' }), []);
 });
@@ -47,4 +48,37 @@ test('Nenhuma tela usa janela nativa, e o erro 500 traz a mesma referência na t
     assert.ok(linha.includes(ref) && linha.includes('/api/saude') && linha.includes('42P01'));
     assert.ok(!linha.includes('segredo') && !mensagem.includes('segredo'));
   } finally { console.error = original; }
+});
+
+test('Contrato: todo estado aberto chega a "Proposta e contrato enviados" pelas mudanças da ficha', () => {
+  // Percorre só mudanças que a ficha oferece (proximosEstados), sem voltar a estados já vistos.
+  const alcanca = (estado, vistos = new Set()) => {
+    if (estado === 'proposta_contrato_enviados') return true;
+    vistos.add(estado);
+    return proximosEstados({ estado, estadoAnterior: null })
+      .filter((e) => !vistos.has(e) && e !== 'aguardando_retorno' && e !== 'desistiu')
+      .some((e) => alcanca(e, vistos));
+  };
+  for (const e of ['cadastro_site', 'orcamento_gerado', 'contato_recebido', 'reuniao_agendada', 'reuniao_realizada']) {
+    assert.ok(alcanca(e), `${e} não chega ao estado que libera o contrato`);
+  }
+  // Aguardando retorno volta ao anterior e segue dali.
+  assert.ok(proximosEstados({ estado: 'aguardando_retorno', estadoAnterior: 'reuniao_agendada' }).includes('reuniao_agendada'));
+});
+
+test('Contrato: a ficha diz o que falta para liberar o registro', () => {
+  assert.equal(faltaParaContrato({ estado: 'orcamento_gerado' }),
+    'O registro do contrato assinado é liberado em "Proposta e contrato enviados". Falta avançar, em "Novo estado": Reunião agendada → Reunião realizada → Proposta e contrato enviados.');
+  assert.match(faltaParaContrato({ estado: 'reuniao_realizada' }), /Falta avançar, em "Novo estado": Proposta e contrato enviados\.$/);
+  assert.match(faltaParaContrato({ estado: 'aguardando_retorno', estadoAnterior: 'reuniao_agendada' }), /volte para "Reunião agendada"/);
+  assert.match(faltaParaContrato({ estado: 'desistiu' }), /não aceita registro de contrato/);
+  assert.equal(faltaParaContrato({ estado: 'proposta_contrato_enviados' }), null);
+  assert.equal(faltaParaContrato({ estado: 'contrato_assinado' }), null);
+});
+
+test('Contrato: soma das parcelas conferida antes de enviar, com a mensagem exata', () => {
+  assert.equal(MENSAGEM_SOMA_PARCELAS, 'A soma das parcelas difere do valor total.');
+  assert.equal(somaDasParcelasConfere(310000, [155000, 155000]), true);
+  assert.equal(somaDasParcelasConfere(310000, [155000, 150000]), false);
+  assert.equal(somaDasParcelasConfere(310000, [155000, 155001]), false);
 });
