@@ -199,6 +199,10 @@ body::before {
 
 @media (max-width: 760px) {
   .pn-lateral { position: static; height: auto; border-width: 0 0 1px 0; }
+  /* Painel no celular sem desfoque: camadas de vidro dentro de área rolável podem ser pintadas
+     em branco por navegadores de celular, escondendo o texto dos botões. */
+  .pn-conteudo .pn-cartao { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--color-secondary); }
+  .pn-conteudo .btn-outline { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (max-width: 600px) {
   .pn-cartao, .pn-centro .pn-cartao { padding: var(--spacing-4) var(--spacing-3); }

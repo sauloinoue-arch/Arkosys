@@ -1,15 +1,16 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api, dataBr, reais, ROTULOS } from '../lib/api.js';
+import { api, baixarArquivo, dataBr, reais, ROTULOS } from '../lib/api.js';
 import { useSessao, sair } from '../lib/useSessao.js';
-import { Carregando, Erro, Etiqueta, useCarregar } from '../painel/comum.jsx';
+import { avisar, Avisos, Carregando, Erro, Etiqueta, useCarregar } from '../painel/comum.jsx';
+import SessaoPendente from '../paginas/SessaoPendente.jsx';
 import '../painel/painel.css';
 
 // Portal do cliente (somente leitura): status, entrega prevista, parcelas e documentos dele.
 function Projetos() {
   const { dados, erro, carregando } = useCarregar(() => api.get('/api/portal/meu-projeto'));
   async function baixar(id) {
-    try { const r = await api.get(`/api/portal/documentos/${id}/download`); window.open(r.url, '_blank', 'noopener'); } catch (e) { window.alert(e.message); }
+    try { await baixarArquivo(`/api/portal/documentos/${id}/download`); } catch (e) { avisar('erro', e.message); }
   }
   if (carregando) return <Carregando />;
   if (erro) return <Erro mensagem={erro} />;
@@ -40,9 +41,9 @@ function Projetos() {
 }
 
 export default function Portal() {
-  const eu = useSessao('cliente');
+  const { eu, erro, tentar } = useSessao('cliente');
   const navegar = useNavigate();
-  if (!eu) return <div className="pn-centro"><Carregando /></div>;
+  if (!eu) return <SessaoPendente erro={erro} tentar={tentar} />;
   return (
     <div className="pn-portal">
       <header className="pn-cabecalho pn-cabecalho-portal">
@@ -55,6 +56,7 @@ export default function Portal() {
         </span>
         <div><span className="pn-mudo">{eu.email}</span> <button className="btn-outline" onClick={() => sair(navegar)}>Sair</button></div>
       </header>
+      <Avisos />
       <Projetos />
     </div>
   );

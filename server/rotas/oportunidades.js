@@ -4,14 +4,14 @@ import { asc, eq } from 'drizzle-orm';
 import { oportunidade } from '../db/schema.js';
 import { erros } from '../core/erros.js';
 import { validar, UUID_RE } from '../core/validar.js';
-import { transicaoPermitida } from '../regras/funil.js';
+import { mudancaManualPermitida } from '../regras/funil.js';
 
 const esquemaMudanca = z.object({
   // 'contrato_assinado' não entra aqui: só a rota de registro do contrato (lote 2) faz essa
   // transição, porque ela exige o contrato e o documento assinado.
-  // 'orcamento_gerado' também não: só o simulador do site gera orçamento.
+  // 'orcamento_gerado' só é aceito como retorno de 'aguardando_retorno' (regra em funil.js); gerar orçamento é do simulador.
   para: z.enum(['reuniao_agendada', 'reuniao_realizada', 'proposta_contrato_enviados',
-    'aguardando_retorno', 'desistiu', 'cadastro_site', 'contato_recebido']),
+    'aguardando_retorno', 'desistiu', 'cadastro_site', 'contato_recebido', 'orcamento_gerado']),
   dataReuniao: z.iso.datetime({ offset: true }).optional(),
   motivoDesistencia: z.string().trim().max(1000).optional(),
 });
@@ -35,7 +35,7 @@ export const rotasOportunidades = [
       const d = validar(esquemaMudanca, dados);
       const [atual] = await db.select().from(oportunidade).where(eq(oportunidade.id, params.id)).for('update');
       if (!atual) throw erros.naoEncontrado('Oportunidade');
-      if (!transicaoPermitida({ de: atual.estado, para: d.para, estadoAnterior: atual.estadoAnterior })) {
+      if (!mudancaManualPermitida({ de: atual.estado, para: d.para, estadoAnterior: atual.estadoAnterior })) {
         throw erros.transicaoInvalida(atual.estado, d.para);
       }
       if (d.para === 'reuniao_agendada' && !d.dataReuniao) throw erros.validacao('Informe a data da reunião.', 'dataReuniao');

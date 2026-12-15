@@ -34,7 +34,7 @@ consumirá esta mesma API na Fase 3, sem nada novo a construir além de um usuá
 | 422 | `dados_invalidos` |
 | 429 | `limite_de_envios` |
 | 500 | `erro_interno` |
-| 503 | `banco_indisponivel` (o banco não respondeu a tempo; pode tentar de novo) |
+| 503 | `login_indisponivel`, `banco_indisponivel` (o banco não respondeu a tempo; pode tentar de novo) |
 
 ## Endereços
 | Método | Endereço | Acesso | Operação |

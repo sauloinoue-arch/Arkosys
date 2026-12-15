@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { api, dataBr, dataHoraBr, reais } from '../lib/api.js';
-import { Carregando, Erro, Etiqueta, tomPorDias, useCarregar } from './comum.jsx';
+import { BotaoConfirmar, Carregando, Erro, Etiqueta, tomPorDias, useCarregar } from './comum.jsx';
 
 export function Cobrancas() {
   const { dados, erro, carregando } = useCarregar(() => api.get('/api/alertas'));
@@ -52,8 +52,8 @@ export function Eventos() {
 export function Usuarios({ eu }) {
   const { dados, erro, carregando, recarregar } = useCarregar(() => api.get('/api/usuarios'));
   async function alternar(u) {
-    if (!window.confirm(`${u.ativo ? 'Desativar' : 'Reativar'} o acesso de ${u.email}?`)) return;
-    try { await api.post(`/api/usuarios/${u.id}/ativo`, { ativo: !u.ativo }); recarregar(); } catch (e) { window.alert(e.message); }
+    await api.post(`/api/usuarios/${u.id}/ativo`, { ativo: !u.ativo });
+    recarregar();
   }
   return (
     <section>
@@ -68,7 +68,7 @@ export function Usuarios({ eu }) {
               <td>{u.email}</td><td>{u.tipo}</td><td>{u.area ?? '—'}</td>
               <td>{u.ativo ? <Etiqueta tom="verde">ativo</Etiqueta> : <Etiqueta tom="vermelho">desativado</Etiqueta>}
                 {u.deveTrocarSenha && <> <Etiqueta tom="amarelo">senha provisória</Etiqueta></>}</td>
-              <td>{u.id !== eu.id && <button className="pn-botao-link" onClick={() => alternar(u)}>{u.ativo ? 'desativar' : 'reativar'}</button>}</td>
+              <td>{u.id !== eu.id && <BotaoConfirmar key={String(u.ativo)} rotulo={u.ativo ? 'desativar' : 'reativar'} className="pn-botao-link" texto={`${u.ativo ? 'Desativar' : 'Reativar'} o acesso de ${u.email}?`} aoConfirmar={() => alternar(u)} sucesso={`Acesso de ${u.email} ${u.ativo ? 'desativado' : 'reativado'}.`} />}</td>
             </tr>
           ))}
         </tbody>

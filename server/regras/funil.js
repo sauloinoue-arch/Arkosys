@@ -38,7 +38,16 @@ export function transicaoPermitida({ de, para, estadoAnterior }) {
 // 'orcamento_gerado' pelo simulador, 'contrato_assinado' pelo registro do contrato).
 const MANUAIS = ['reuniao_agendada', 'reuniao_realizada', 'proposta_contrato_enviados', 'aguardando_retorno', 'desistiu', 'cadastro_site', 'contato_recebido'];
 
+/**
+ * Mudança que uma pessoa pode pedir na ficha. 'orcamento_gerado' só entra como retorno de
+ * 'aguardando_retorno'; sem isso, quem esperava resposta do orçamento só podia ir para 'desistiu'.
+ */
+export function mudancaManualPermitida({ de, para, estadoAnterior }) {
+  if (!transicaoPermitida({ de, para, estadoAnterior })) return false;
+  return MANUAIS.includes(para) || (para === 'orcamento_gerado' && de === 'aguardando_retorno');
+}
+
 /** Lista calculada na API para a tela só exibir os botões válidos (R1). */
 export function proximosEstados(op) {
-  return MANUAIS.filter((para) => transicaoPermitida({ de: op.estado, para, estadoAnterior: op.estadoAnterior }));
+  return Object.keys(SEQUENCIA).filter((para) => mudancaManualPermitida({ de: op.estado, para, estadoAnterior: op.estadoAnterior }));
 }

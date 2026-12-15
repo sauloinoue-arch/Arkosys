@@ -13,3 +13,19 @@ export async function tokenAtual() {
   const { data } = await supabase.auth.getSession();
   return data.session?.access_token ?? null;
 }
+
+// Lembra, só neste aparelho, que alguém entrou: permite avisar "sessão expirada" em vez de abrir o login sem explicação.
+const MARCA = 'arkosys-logado';
+export function marcarLogado(valor) {
+  try {
+    if (valor === true) localStorage.setItem(MARCA, '1');
+    if (valor === false) localStorage.removeItem(MARCA);
+    return localStorage.getItem(MARCA) === '1';
+  } catch { return false; }
+}
+
+/** Sai SÓ deste aparelho. O padrão do Supabase (escopo global) derrubava também o celular, o computador e as outras abas. */
+export async function encerrarSessao() {
+  marcarLogado(false);
+  try { await supabase.auth.signOut({ scope: 'local' }); } catch { /* sem rede: a sessão local já não é usada */ }
+}

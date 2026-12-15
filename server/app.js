@@ -1,5 +1,6 @@
 // Roteador único da API (uma função Vercel, ver api/index.js).
 // R1: toda regra de negócio está nos módulos de `server/rotas`; a tela só chama estes endereços.
+import { randomUUID } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { ErroApi, erros } from './core/erros.js';
 import { exigirEscopo } from './core/escopos.js';
@@ -89,19 +90,25 @@ export function criarApp({ db, resolverConsumidor, armazenamento = null, autenti
       // Medição (Parecer, item 10): tempo entre abrir e salvar o formulário do painel.
       const duracao = Number(request.headers.get('x-duracao-preenchimento-ms'));
       if (!repetida && consumidor && via === 'painel' && Number.isInteger(duracao) && duracao > 0) {
-        await db.insert(tempoLancamento).values({ usuarioId: consumidor.id, operacao: rota.operacao, duracaoMs: duracao });
+        // A operação já foi gravada: falha na medição não pode virar erro na tela.
+        try { await db.insert(tempoLancamento).values({ usuarioId: consumidor.id, operacao: rota.operacao, duracaoMs: duracao }); }
+        catch (m) { console.error('[api] medição não gravada | código:', m?.cause?.code ?? m?.code ?? 'sem_codigo'); }
       }
       return json(repetida ? 200 : rota.statusCriacao ?? 200, resposta);
     } catch (e) {
       if (e instanceof ErroApi) return json(e.status, e.corpo());
-      // Registra a causa técnica (código e mensagem do banco), nunca credenciais.
-      // Só o código técnico e mensagens nossas. A mensagem bruta do driver pode conter
-      // trechos do endereço do banco (e, se ele estiver malformado, da senha).
-      const codigo = e?.cause?.code ?? e?.code ?? 'sem_codigo';
+      // Registra a causa técnica com uma referência que também aparece na tela, para achar o erro no log.
+      // Só códigos e nomes: a mensagem bruta do driver pode trazer trechos do endereço do banco
+      // (com a senha) ou dados de clientes nos parâmetros da consulta.
+      const causa = e?.cause ?? e;
+      const codigo = causa?.code ?? e?.code ?? 'sem_codigo';
       const nossa = String(e?.message ?? '').startsWith('DATABASE_URL') ? e.message : '';
-      console.error('[api] erro inesperado | código:', codigo, nossa);
+      const referencia = randomUUID().slice(0, 8);
+      console.error('[api] erro inesperado | código:', codigo, '| ref:', referencia, '|', request.method, new URL(request.url).pathname,
+        '| tipo:', causa?.name ?? typeof causa, '| restrição:', causa?.constraint_name ?? '-', '| tabela:', causa?.table_name ?? '-',
+        '| origem:', String(causa?.stack ?? '').split('\n').find((l) => l.includes('/server/'))?.trim() ?? '-', nossa);
       if (CODIGOS_BANCO_INDISPONIVEL.has(codigo)) { const b = erros.bancoIndisponivel(); return json(b.status, b.corpo()); }
-      return json(500, { codigo: 'erro_interno', mensagem: 'Erro interno.', campo: null });
+      return json(500, { codigo: 'erro_interno', mensagem: `O servidor não conseguiu concluir esta operação. Tente de novo; se repetir, informe a referência ${referencia}.`, campo: null });
     }
   }
   return { handle };

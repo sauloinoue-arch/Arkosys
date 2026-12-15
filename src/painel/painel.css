@@ -63,6 +63,32 @@
 .pn-externo { border-left: 3px solid var(--color-text-muted); padding-left: var(--spacing-3); margin: var(--spacing-3) 0; white-space: pre-wrap; }
 .pn-portal { max-width: 960px; margin: 0 auto; padding: var(--spacing-4); }
 
+/* Resultado das ações: sempre à vista, inclusive no celular com a página rolada. */
+.pn-avisos { position: sticky; top: var(--spacing-2); z-index: 20; }
+.pn-aviso { display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-3); padding: var(--spacing-2) var(--spacing-3); margin-bottom: var(--spacing-3); border-radius: var(--radius-lg); border: 1px solid; color: var(--color-text); background: #1e1e1e; font-size: var(--font-size-label); }
+.pn-aviso-ok { border-color: var(--pn-verde); background: #14301a; }
+.pn-aviso-erro { border-color: var(--pn-vermelho); background: #3a1715; }
+.pn-aviso-info { border-color: var(--pn-amarelo); background: #33290f; }
+.pn-aviso button { background: none; color: inherit; font-size: 20px; line-height: 1; padding: 4px 8px; }
+.pn-campo { display: flex; flex-direction: column; gap: var(--spacing-1); }
+.pn-form [aria-invalid="true"] { border-color: var(--pn-vermelho); }
+.pn-confirmacao { border: 1px solid var(--pn-amarelo); border-radius: var(--radius-lg); padding: var(--spacing-3); text-align: left; min-width: 220px; }
+.pn-confirmacao p { margin-bottom: var(--spacing-2); color: var(--color-text); font-size: var(--font-size-label); }
+.pn-confirmacao-botoes { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+
+/* Botões do painel: cor sólida e texto fixados aqui, sem depender da aparência nativa do celular.
+   #c2410c com branco tem contraste 5,2:1 (o laranja claro tem 2,8:1, abaixo do mínimo de 4,5:1). */
+.pn-conteudo .btn-primary, .pn-conteudo .btn-primary:hover, .pn-conteudo .btn-primary:active, .pn-conteudo .btn-primary:focus {
+  -webkit-appearance: none; appearance: none;
+  background: #c2410c; color: #fff; -webkit-text-fill-color: #fff; opacity: 1;
+  border: 1px solid #f97316; min-height: 44px; text-align: center;
+}
+.pn-conteudo .btn-primary:disabled { background: #5c3a2a; cursor: progress; }
+@media (hover: none) {
+  /* Toque: sem deslocamento nem transição, que deixam o botão preso no estado "hover". */
+  .pn-conteudo .btn-primary, .pn-conteudo .btn-primary:hover { transform: none; transition: none; }
+}
+
 /* Tabelas do portal viram cartões no celular. */
 @media (max-width: 600px) {
   .pn-tabela-cartoes thead { display: none; }

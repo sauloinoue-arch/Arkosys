@@ -14,6 +14,9 @@ export class ErroDaApi extends Error {
   }
 }
 
+// Acima disso a tela mostra erro em vez de ficar em "Carregando…". O servidor desiste do banco antes (12 s).
+const LIMITE_MS = 40_000;
+
 async function requisitar(metodo, caminho, { corpo, chave, duracaoMs, publico = false } = {}) {
   const headers = { 'content-type': 'application/json' };
   if (!publico) {
@@ -24,7 +27,17 @@ async function requisitar(metodo, caminho, { corpo, chave, duracaoMs, publico = 
   }
   if (metodo !== 'GET') headers['idempotency-key'] = chave ?? crypto.randomUUID();
   if (duracaoMs) headers['x-duracao-preenchimento-ms'] = String(Math.round(duracaoMs));
-  const enviar = () => fetch(caminho, { method: metodo, headers, body: corpo === undefined ? undefined : JSON.stringify(corpo) });
+  const enviar = async () => {
+    const controle = new AbortController();
+    const relogio = setTimeout(() => controle.abort(), LIMITE_MS);
+    try {
+      return await fetch(caminho, { method: metodo, headers, signal: controle.signal, body: corpo === undefined ? undefined : JSON.stringify(corpo) });
+    } catch {
+      const causa = controle.signal.aborted ? 'O servidor demorou a responder.' : 'Sem conexão com o servidor.';
+      const orientacao = metodo === 'GET' ? 'Tente de novo.' : 'Recarregue a página e confira se foi salvo antes de repetir.';
+      throw new ErroDaApi(0, { codigo: 'sem_resposta', mensagem: `${causa} ${orientacao}` });
+    } finally { clearTimeout(relogio); }
+  };
   let r = await enviar();
   // Leitura com banco momentaneamente indisponível: uma nova tentativa. Escrita nunca é repetida sozinha.
   if (r.status === 503 && metodo === 'GET') {
@@ -32,7 +45,11 @@ async function requisitar(metodo, caminho, { corpo, chave, duracaoMs, publico = 
     r = await enviar();
   }
   const json = await r.json().catch(() => ({}));
-  if (!r.ok) throw new ErroDaApi(r.status, json);
+  if (!r.ok) {
+    // Sessão recusada em qualquer tela: useSessao leva a /entrar com o aviso de sessão expirada.
+    if (r.status === 401 && !publico) window.dispatchEvent(new Event('arkosys:sessao-recusada'));
+    throw new ErroDaApi(r.status, json);
+  }
   return json;
 }
 
@@ -40,6 +57,12 @@ export const api = {
   get: (caminho, opcoes) => requisitar('GET', caminho, opcoes),
   post: (caminho, corpo, opcoes = {}) => requisitar('POST', caminho, { ...opcoes, corpo }),
 };
+
+/** Baixa pelo link temporário. Na mesma aba: abrir outra depois de esperar a API é bloqueado, sem aviso, no celular. */
+export async function baixarArquivo(caminho) {
+  const { url } = await api.get(caminho);
+  window.location.assign(url); // o link vem com Content-Disposition: attachment, então a página não é trocada
+}
 
 /** Envio de arquivo em 3 passos (reservar → enviar direto ao Storage → confirmar). */
 export async function enviarArquivo({ contatoId, contratoId, tipo, arquivo }) {

@@ -1,7 +1,8 @@
 import React from 'react';
 import { NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { useSessao, sair } from '../lib/useSessao.js';
-import { Carregando } from './comum.jsx';
+import { Avisos } from './comum.jsx';
+import SessaoPendente from '../paginas/SessaoPendente.jsx';
 import Alertas from './Alertas.jsx';
 import Funil from './Funil.jsx';
 import Contato from './Contato.jsx';
@@ -16,9 +17,9 @@ const MENU = [
 ];
 
 export default function Painel() {
-  const eu = useSessao('socio');
+  const { eu, erro, tentar } = useSessao('socio');
   const navegar = useNavigate();
-  if (!eu) return <div className="pn-centro"><Carregando /></div>;
+  if (!eu) return <SessaoPendente erro={erro} tentar={tentar} />;
   return (
     <div className="pn-layout">
       <aside className="pn-lateral">
@@ -36,6 +37,7 @@ export default function Painel() {
         </div>
       </aside>
       <main className="pn-conteudo">
+        <Avisos />
         <Routes>
           <Route index element={<Alertas />} />
           <Route path="funil" element={<Funil />} />

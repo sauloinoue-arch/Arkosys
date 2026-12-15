@@ -22,7 +22,7 @@ export default function NovoContrato() {
   const [enviando, setEnviando] = useState(false);
 
   if (opsCarregadas.carregando) return <Carregando />;
-  if (!op) return <Erro mensagem="Oportunidade não encontrada." />;
+  if (!op) return <Erro mensagem={opsCarregadas.erro || 'Oportunidade não encontrada.'} />;
   const contratosConfirmados = (docs.dados?.itens ?? []).filter((d) => d.tipo === 'contrato' && d.confirmado);
   const mudarParcela = (i, campo, valor) => setParcelas(parcelas.map((p, j) => (i === j ? { ...p, [campo]: valor } : p)));
 

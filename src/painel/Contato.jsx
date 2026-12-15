@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { api, dataBr, dataHoraBr, enviarArquivo, reais, ROTULOS } from '../lib/api.js';
-import { Acao, Carregando, Erro, Etiqueta, useCarregar } from './comum.jsx';
+import { api, baixarArquivo, dataBr, dataHoraBr, enviarArquivo, reais, ROTULOS } from '../lib/api.js';
+import { dataHoraFortaleza, validarMudancaDeEstado } from '../lib/formulario.js';
+import { Acao, avisar, BotaoConfirmar, Carregando, Erro, Etiqueta, useCarregar } from './comum.jsx';
 
 const TIPOS_DOC = Object.entries(ROTULOS.documento);
 
@@ -14,16 +15,18 @@ export function PastaDocumentos({ contatoId, contratoId, aoMudar }) {
 
   async function enviar(e) {
     e.preventDefault();
+    const form = e.currentTarget;
     setErro(''); setEnviando(true);
-    try { await enviarArquivo({ contatoId, contratoId, tipo, arquivo }); setArquivo(null); e.target.reset(); docs.recarregar(); aoMudar?.(); }
+    try { await enviarArquivo({ contatoId, contratoId, tipo, arquivo }); setArquivo(null); setTipo(''); form.reset(); avisar('ok', 'Documento enviado e confirmado.'); docs.recarregar(); aoMudar?.(); }
     catch (err) { setErro(err.message); } finally { setEnviando(false); }
   }
   async function baixar(id) {
-    try { const r = await api.get(`/api/documentos/${id}/download`); window.open(r.url, '_blank', 'noopener'); } catch (err) { setErro(err.message); }
+    setErro('');
+    try { await baixarArquivo(`/api/documentos/${id}/download`); } catch (err) { setErro(err.message); }
   }
   async function excluir(d) {
-    if (!window.confirm(`Excluir "${d.nomeArquivo}"? O registro fica no histórico.`)) return;
-    try { await api.post(`/api/documentos/${d.id}/excluir`, { confirmar: true }); docs.recarregar(); } catch (err) { setErro(err.message); }
+    await api.post(`/api/documentos/${d.id}/excluir`, { confirmar: true });
+    docs.recarregar();
   }
 
   return (
@@ -39,7 +42,7 @@ export function PastaDocumentos({ contatoId, contratoId, aoMudar }) {
               <td>{d.confirmado ? <Etiqueta tom="verde">confirmado</Etiqueta> : <Etiqueta tom="amarelo">não confirmado</Etiqueta>}</td>
               <td className="pn-direita">
                 {d.confirmado && <button className="pn-botao-link" onClick={() => baixar(d.id)}>baixar</button>}
-                <button className="pn-botao-link" onClick={() => excluir(d)}>excluir</button>
+                <BotaoConfirmar rotulo="excluir" className="pn-botao-link" texto={`Excluir "${d.nomeArquivo}"? O registro fica no histórico.`} aoConfirmar={() => excluir(d)} sucesso="Documento excluído." />
               </td>
             </tr>
           ))}
@@ -61,21 +64,19 @@ export default function Contato() {
   const { id } = useParams();
   const { dados, erro, carregando, recarregar } = useCarregar(() => api.get(`/api/contatos/${id}`), [id]);
   const [convite, setConvite] = useState(null);
-  const [erroConvite, setErroConvite] = useState('');
 
   async function liberar() {
-    if (!window.confirm('Liberar acesso ao portal para este cliente? Será gerado um link de convite para você enviar.')) return;
-    setErroConvite('');
-    try { setConvite(await api.post(`/api/contatos/${id}/liberar-acesso`, {})); } catch (e) { setErroConvite(e.message); }
+    setConvite(await api.post(`/api/contatos/${id}/liberar-acesso`, {}));
   }
 
   if (carregando) return <Carregando />;
-  if (erro) return <Erro mensagem={erro} />;
+  if (!dados) return <Erro mensagem={erro} />;
   const { contato: c, oportunidades, contratos, orcamentos, podeLiberarAcesso } = dados;
   return (
     <section>
       <Link to="/painel/funil">← Funil</Link>
       <h1>{c.nome}</h1>
+      <Erro mensagem={erro} />
       <div className="pn-cartao pn-grade">
         <div><span className="pn-mudo">E-mail</span><br />{c.email ?? '—'}</div>
         <div><span className="pn-mudo">Telefone</span><br />{c.telefone ?? '—'}</div>
@@ -91,7 +92,9 @@ export default function Contato() {
           <p className="pn-mudo">Aberta em {dataHoraBr(o.criadoEm)}{o.dataReuniao ? ` · reunião ${dataHoraBr(o.dataReuniao)}` : ''}{o.motivoDesistencia ? ` · motivo: ${o.motivoDesistencia}` : ''}</p>
           {o.textoExterno && <blockquote className="pn-externo"><span className="pn-mudo">Mensagem recebida (conteúdo externo, apenas texto):</span><br />{o.textoExterno}</blockquote>}
           {o.proximosEstados.length > 0 && (
-            <Acao rotuloBotao="Mudar estado" confirmar="Confirmar a mudança de estado?"
+            <Acao rotuloBotao="Mudar estado" validar={validarMudancaDeEstado}
+              confirmar={(v) => (v.para === 'desistiu' ? 'Marcar como "Desistiu"? Esse estado encerra a oportunidade e não pode ser desfeito.' : null)}
+              sucesso={({ oportunidade: n }) => `Estado salvo: ${ROTULOS.estado[n.estado]}${n.estado === 'reuniao_agendada' ? ` — ${dataHoraBr(n.dataReuniao)}` : ''}.`}
               campos={[
                 { nome: 'para', rotulo: 'Novo estado', opcoes: o.proximosEstados.map((e) => [e, ROTULOS.estado[e]]) },
                 { nome: 'dataReuniao', rotulo: 'Data da reunião (se agendando)', tipo: 'datetime-local', opcional: true },
@@ -99,7 +102,7 @@ export default function Contato() {
               ]}
               aoEnviar={(v, ms) => api.post(`/api/oportunidades/${o.id}/estado`, {
                 para: v.para,
-                dataReuniao: v.dataReuniao ? new Date(v.dataReuniao).toISOString() : undefined,
+                dataReuniao: v.para === 'reuniao_agendada' ? dataHoraFortaleza(v.dataReuniao) : undefined,
                 motivoDesistencia: v.motivoDesistencia || undefined,
               }, { duracaoMs: ms })}
               depois={recarregar}
@@ -126,8 +129,7 @@ export default function Contato() {
       <div className="pn-cartao">
         <h2>Acesso do cliente ao portal</h2>
         {!podeLiberarAcesso && <p className="pn-mudo">Disponível depois do contrato assinado e com e-mail cadastrado.</p>}
-        {podeLiberarAcesso && !convite && <button className="btn-primary" onClick={liberar}>Liberar acesso</button>}
-        <Erro mensagem={erroConvite} />
+        {podeLiberarAcesso && !convite && <BotaoConfirmar rotulo="Liberar acesso" className="btn-primary" texto="Liberar acesso ao portal para este cliente? Será gerado um link de convite para você enviar." aoConfirmar={liberar} sucesso="Acesso liberado. Copie o link de convite." />}
         {convite && (
           <div>
             <p>{convite.instrucao}</p>

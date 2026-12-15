@@ -4,6 +4,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { eq } from 'drizzle-orm';
 import { usuario, usuarioEscopo } from '../db/schema.js';
+import { erros } from './erros.js';
 
 export async function carregarConsumidor(db, usuarioId) {
   const [u] = await db.select().from(usuario).where(eq(usuario.id, usuarioId));
@@ -26,6 +27,8 @@ export function resolvedorSupabase(db, env = process.env) {
     const token = cabecalho.startsWith('Bearer ') ? cabecalho.slice(7) : null;
     if (!token) return null;
     const { data, error } = await supabase.auth.getUser(token);
+    // Token recusado = sessão inválida. Falha do próprio serviço de login não pode derrubar a sessão de ninguém.
+    if (error && (!error.status || error.status >= 500 || error.status === 429)) throw erros.loginIndisponivel();
     if (error || !data?.user) return null;
     return carregarConsumidor(db, data.user.id);
   };

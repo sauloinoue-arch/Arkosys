@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../lib/sessao.js';
+import { encerrarSessao } from '../lib/sessao.js';
 import { api } from '../lib/api.js';
 // Embutido no código (vite.config.js, assetsInlineLimit): aparece mesmo se a imagem separada não carregar.
 import logo from '../assets/logo-login.png';
@@ -22,7 +22,7 @@ export default function TrocarSenha() {
     setEnviando(true);
     try {
       await api.post('/api/eu/senha', { novaSenha: s1 });
-      await supabase.auth.signOut();
+      await encerrarSessao();
       navegar('/entrar', { replace: true, state: { aviso: 'Senha alterada. Entre com a nova senha.' } });
     } catch (err) {
       setErro(err.message);

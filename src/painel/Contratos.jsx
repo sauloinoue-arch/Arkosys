@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, dataBr, enviarArquivo, reais, ROTULOS } from '../lib/api.js';
-import { Acao, Carregando, Erro, Etiqueta, paraCentavos, useCarregar } from './comum.jsx';
+import { Acao, avisar, Carregando, Confirmacao, Erro, Etiqueta, paraCentavos, useCarregar } from './comum.jsx';
 import { PastaDocumentos } from './Contato.jsx';
 
 export function Contratos() {
@@ -35,18 +35,18 @@ function AceiteComDocumento({ contrato, depois }) {
   const [arquivo, setArquivo] = useState(null);
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
-  async function enviar(e) {
-    e.preventDefault();
-    if (!window.confirm('Registrar o aceite? A parcela vinculada ao aceite será liberada para cobrança.')) return;
+  const [perguntar, setPerguntar] = useState(false);
+  async function gravar() {
     setErro(''); setEnviando(true);
     try {
       const doc = await enviarArquivo({ contatoId: contrato.contatoId, contratoId: contrato.id, tipo: tipo === 'expresso' ? 'termo_recebimento' : 'evidencia_aceite', arquivo });
       await api.post(`/api/contratos/${contrato.id}/aceite`, { tipo, data, documentoId: doc.id });
+      avisar('ok', 'Aceite registrado.');
       depois();
-    } catch (err) { setErro(err.message); } finally { setEnviando(false); }
+    } catch (err) { setErro(err.message); avisar('erro', err.message); } finally { setEnviando(false); setPerguntar(false); }
   }
   return (
-    <form className="pn-acao pn-form" onSubmit={enviar}>
+    <form className="pn-acao pn-form" onSubmit={(e) => { e.preventDefault(); setErro(''); setPerguntar(true); }}>
       <h3>Registrar aceite</h3>
       <label>Tipo de aceite
         <select required value={tipo} onChange={(e) => setTipo(e.target.value)}>
@@ -59,7 +59,9 @@ function AceiteComDocumento({ contrato, depois }) {
         <input type="file" required onChange={(e) => setArquivo(e.target.files[0])} />
       </label>
       <Erro mensagem={erro} />
-      <button className="btn-primary" disabled={enviando}>{enviando ? 'Enviando…' : 'Registrar aceite'}</button>
+      {perguntar
+        ? <Confirmacao texto="Registrar o aceite? A parcela vinculada ao aceite será liberada para cobrança." enviando={enviando} aoConfirmar={gravar} aoCancelar={() => setPerguntar(false)} />
+        : <button className="btn-primary">Registrar aceite</button>}
     </form>
   );
 }
@@ -68,13 +70,14 @@ export function ContratoDetalhe() {
   const { id } = useParams();
   const { dados, erro, carregando, recarregar } = useCarregar(() => api.get(`/api/contratos/${id}`), [id]);
   if (carregando) return <Carregando />;
-  if (erro) return <Erro mensagem={erro} />;
+  if (!dados) return <Erro mensagem={erro} />;
   const { contrato: c, parcelas, suspensoes, manutencoes, acoes } = dados;
   const aberta = suspensoes.find((s) => !s.fim);
   return (
     <section>
       <Link to="/painel/contratos">← Contratos</Link>
       <h1>Contrato <Etiqueta>{ROTULOS.projeto[c.estadoProjeto]}</Etiqueta></h1>
+      <Erro mensagem={erro} />
       <div className="pn-cartao">
         <p>{c.objeto}</p>
         <div className="pn-grade">
