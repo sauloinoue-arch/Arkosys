@@ -1,7 +1,7 @@
 # Roteiro de testes e publicação — Fase 1
 
 ## 1. Testes automáticos (antes de cada envio ao GitHub)
-`npm install` e depois `npm test`. Devem passar todos (62 em 15/12/2026). Rodam contra um Postgres
+`npm install` e depois `npm test`. Devem passar todos (63 em 17/12/2026). Rodam contra um Postgres
 em memória com as mesmas migrações de produção. Cobrem: R1 a R5, funil, prazos do contrato,
 ciclo completo do contrato, documentos, portal (isolamento entre clientes), rotas públicas e limites.
 

@@ -139,3 +139,9 @@ test('Nenhum código gera link de autenticação do Supabase', () => {
     }
   }
 });
+
+test('Páginas não carregam recurso do Google (fontes): nenhum IP de visitante vai a terceiro sem aviso', () => {
+  for (const f of ['index.html', ...readdirSync('src', { recursive: true }).filter((x) => /\.(jsx?|css)$/.test(x)).map((x) => join('src', x))]) {
+    assert.doesNotMatch(readFileSync(f, 'utf8'), /googleapis\.com|gstatic\.com|googletagmanager/, f);
+  }
+});

@@ -12,6 +12,7 @@
     "db:migrar": "drizzle-kit migrate"
   },
   "dependencies": {
+    "@fontsource/inter": "^5.3.2",
     "@supabase/supabase-js": "^2.119.0",
     "drizzle-orm": "^0.45.4",
     "postgres": "^4.1.1",

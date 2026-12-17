@@ -2,6 +2,9 @@ import React from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import AppRotas from './AppRotas.jsx';
+// Fonte servida pelo próprio site: a do Google entregava o IP de cada visitante a terceiro sem aviso.
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-600.css';
 import './index.css';
 // Camada de vidro importada por último para prevalecer sobre os estilos de componente.
 import './vidro.css';
