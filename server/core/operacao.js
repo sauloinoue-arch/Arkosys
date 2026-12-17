@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import { chaveIdempotencia, evento } from '../db/schema.js';
 import { erros } from './erros.js';
+import { semDadosPessoais } from '../regras/retencao.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -50,8 +51,8 @@ export async function executarEscrita(db, { consumidor, chave, operacao, dados, 
         entidade,
         entidadeId,
         acao,
-        antes,
-        depois,
+        antes: semDadosPessoais(antes),
+        depois: semDadosPessoais(depois),
       });
     };
 

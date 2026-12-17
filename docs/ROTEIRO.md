@@ -1,7 +1,7 @@
 # Roteiro de testes e publicação — Fase 1
 
 ## 1. Testes automáticos (antes de cada envio ao GitHub)
-`npm install` e depois `npm test`. Devem passar todos (63 em 17/12/2026). Rodam contra um Postgres
+`npm install` e depois `npm test`. Devem passar todos (68 em 17/12/2026). Rodam contra um Postgres
 em memória com as mesmas migrações de produção. Cobrem: R1 a R5, funil, prazos do contrato,
 ciclo completo do contrato, documentos, portal (isolamento entre clientes), rotas públicas e limites.
 
@@ -37,10 +37,10 @@ ciclo completo do contrato, documentos, portal (isolamento entre clientes), rota
 ## 4. Antes de ir para arkosys.com.br (implantação)
 - [ ] Supabase Pro (backup diário) antes de lançar o contrato real.
 - [ ] Vercel Pro: o plano Hobby é só para uso pessoal ou não comercial.
-- [ ] Aviso de privacidade aprovado pelo jurídico (hoje é rascunho).
+- [x] Aviso de privacidade aprovado (17/12/2026). Prazos cumpridos por `server/regras/retencao.js`, rotina diária em `/api/rotinas/retencao`.
 - [x] Número único de WhatsApp em `VITE_WHATSAPP_ARKOSYS` (5598987071948, 07/12/2026).
 - [ ] E-mail de contato provisório: atendimentoarkosys@gmail.com até existir e-mail no domínio (sem registros MX em 07/12/2026).
-- [ ] Termos de uso (`/terms`) aprovados pelo jurídico (hoje é rascunho, como o aviso de privacidade).
+- [x] Termos de uso (`/terms`) aprovados (17/12/2026).
 - [ ] Decidir sobre o Google Analytics do site anterior (G-43FKDXF4XF): não foi migrado; se voltar, precisa constar no aviso de privacidade.
 - [ ] Domínio: adicionar `www.arkosys.com.br` (principal) e `arkosys.com.br` na Vercel e trocar só os registros `@` e `www` na zona da Hostinger.
 - [ ] No Supabase Auth, Site URL e Redirect URLs apontando para o domínio final (o sistema não depende deles, mas o padrão do Supabase é localhost).

@@ -106,7 +106,7 @@ test('R4: cada escrita gera evento com autor, via e estado depois', async () => 
   assert.equal(evs.length, 1);
   assert.equal(evs[0].atorId, ids.socio);
   assert.equal(evs[0].via, 'painel');
-  assert.equal(evs[0].depois.nome, 'Contato Exemplo');
+  assert.equal(evs[0].depois.nome, '[omitido]');
 });
 
 test('R4: a via não pode ser falsificada pelo chamador', async () => {

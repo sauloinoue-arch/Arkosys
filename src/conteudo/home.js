@@ -30,14 +30,14 @@ export const comparativo = {
       sub: 'Plataforma própria e definitiva para seu negócio',
       valor: 'R$ 6,40', unidade: '/dia',
       nota: 'Sistema base em 12x de R$ 192,00 no cartão (total a prazo R$ 2.304,00; à vista R$ 2.000,00)',
-      itens: ['Sem mensalidade obrigatória para usar o sistema', 'Usuários ilimitados, sem cobrança por funcionário', 'Sistema moldado às regras da sua empresa', 'Rotinas automatizadas, disponíveis 24 horas', 'Banco de dados e código de propriedade da sua empresa'],
+      itens: ['Sem mensalidade obrigatória para usar o sistema', 'Usuários ilimitados, sem cobrança por funcionário', 'Sistema moldado às regras da sua empresa', 'Rotinas automatizadas, disponíveis 24 horas', 'Licença de uso do sistema, com os dados sempre da sua empresa'],
     },
     {
       titulo: 'Assinatura de Software Pronto',
       sub: 'Aluguel permanente com funções genéricas',
       valor: 'R$ 350 a R$ 1.500', unidade: '/mês',
       nota: 'Cobrança recorrente, normalmente reajustada todo ano',
-      itens: ['Mensalidade que nunca termina', 'Cobrança adicional por usuário cadastrado', 'Se atrasar ou cancelar, perde o acesso aos dados', 'Sua empresa se adapta às limitações do sistema', 'Em 2 anos: de R$ 8.400 a R$ 36.000 em mensalidades, sem nada seu'],
+      itens: ['Mensalidade que nunca termina', 'Cobrança adicional por usuário cadastrado', 'Se atrasar ou cancelar, perde o acesso aos dados', 'Sua empresa se adapta às limitações do sistema', 'Em 2 anos: de R$ 8.400 a R$ 36.000 em mensalidades'],
     },
     {
       titulo: 'Contratar Funcionário Extra',

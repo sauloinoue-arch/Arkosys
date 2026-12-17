@@ -8,6 +8,7 @@ const DESCRICAO = {
   parcela_a_receber: (a) => `Parcela a receber — ${reais(a.valorCentavos)}`,
   fim_garantia: () => 'Fim da garantia e do tratamento de dados como operadora',
   manutencao: (a) => `Manutenção mensal — ${reais(a.valorCentavos)}`,
+  exclusao_por_prazo: () => 'Exclusão automática do cadastro (6 meses sem contratação). Se a conversa continua, atualize o estado na ficha',
   documento_sem_confirmacao: (a) => `Documento enviado sem confirmação: ${a.nomeArquivo}`,
 };
 
@@ -31,6 +32,7 @@ export default function Alertas() {
               </div>
               <div className="pn-direita">
                 {a.diasRestantes !== undefined && <Etiqueta tom={tomPorDias(a.diasRestantes)}>{textoDias(a.diasRestantes)}</Etiqueta>}
+                {a.contatoId && <Link to={`/painel/contatos/${a.contatoId}`}>abrir</Link>}
                 {a.contratoId && <Link to={`/painel/contratos/${a.contratoId}`}>abrir</Link>}
               </div>
             </li>

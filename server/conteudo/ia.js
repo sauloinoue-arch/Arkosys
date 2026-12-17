@@ -23,7 +23,7 @@ export function llmsTxt() {
     '',
     '> Desenvolvimento de sistemas sob medida, software de gestão empresarial (ERP), PDV de vendas, agendamento online e aplicativos mobile para empresas em todo o Brasil, com simulador de orçamento em tempo real.',
     '',
-    `A Arkosys desenvolve plataformas web e mobile proprietárias, sem mensalidade por usuário, a partir de ${brl(2000)} para a estrutura base, com entrega média de 10 a 25 dias úteis para projetos base. Orçamentos do simulador são estimativas sem caráter vinculante.`,
+    `A Arkosys desenvolve plataformas web e mobile sob medida, sem mensalidade por usuário, a partir de ${brl(2000)} para a estrutura base, com entrega média de 10 a 25 dias úteis para projetos base. Orçamentos do simulador são estimativas sem caráter vinculante.`,
     '',
     '## Soluções',
     '',

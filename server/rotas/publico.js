@@ -11,8 +11,8 @@ import { consumirLimite, ipDaRequisicao, LIMITES } from '../core/limite.js';
 // Texto aprovado pelo usuário em 17/11/2026 (etapa 5).
 export const AVISO_ORCAMENTO = 'Este orçamento é uma estimativa inicial, sem caráter vinculante. Escopo, valores e prazos podem ser alterados conforme o que for definido na reunião e só se tornam obrigatórios com a assinatura do contrato.';
 
-// Versão do aviso de privacidade exibida no cadastro. RASCUNHO pendente de aprovação do usuário.
-export const VERSAO_AVISO_PRIVACIDADE = 'rascunho-2026-11-19';
+// Versão do aviso de privacidade exibida no cadastro. Texto aprovado pelo usuário em 17/12/2026.
+export const VERSAO_AVISO_PRIVACIDADE = '2026-12-17';
 
 // Parcelamento exibido no simulador: "12x" com acréscimo de 15% (Simulator.jsx, linha 134, versão anterior).
 export const PARCELAMENTO = Object.freeze({ vezes: 12, fatorAcrescimo: 1.15 });
@@ -78,7 +78,7 @@ export const rotasPublicas = [
         nome: z.string().trim().min(2).max(200),
         email: z.string().trim().toLowerCase().email().max(254),
         telefone: z.string().trim().max(40).optional(),
-        aceitePrivacidade: z.literal(true, { message: 'É preciso aceitar o aviso de privacidade.' }),
+        aceitePrivacidade: z.literal(true, { message: 'É preciso confirmar a leitura do aviso de privacidade.' }),
         versaoAvisoPrivacidade: z.literal(VERSAO_AVISO_PRIVACIDADE),
       }), dados);
       await consumirLimite(db, `ip:${ipDaRequisicao(request)}`, LIMITES.cadastroPorIp, agora);

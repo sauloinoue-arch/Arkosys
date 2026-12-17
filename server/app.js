@@ -15,6 +15,7 @@ import { rotasUsuarios } from './rotas/usuarios.js';
 import { rotasPublicas } from './rotas/publico.js';
 import { rotasPortal } from './rotas/portal.js';
 import { rotasAuditoria } from './rotas/auditoria.js';
+import { rotasRotinas } from './rotas/rotinas.js';
 import { tratarMcp } from './mcp.js';
 
 // Falhas de conexão ou de tempo do banco (nomes do postgres.js e códigos do Postgres).
@@ -42,7 +43,7 @@ function compilar(caminho) {
  */
 export function criarApp({ db, resolverConsumidor, armazenamento = null, autenticacaoAdmin = null, env = process.env, agora = () => new Date() }) {
   const rotas = [...rotasContatos, ...rotasOportunidades, ...rotasDocumentos, ...rotasContratos, ...rotasAlertas,
-    ...rotasUsuarios, ...rotasPublicas, ...rotasPortal, ...rotasAuditoria].map((r) => ({ ...r, casar: compilar(r.caminho) }));
+    ...rotasUsuarios, ...rotasPublicas, ...rotasPortal, ...rotasAuditoria, ...rotasRotinas].map((r) => ({ ...r, casar: compilar(r.caminho) }));
 
   async function handle(request) {
     try {

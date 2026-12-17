@@ -102,7 +102,7 @@ export function Sobre() {
       </section>
       <section className="sc-secao">
         <div className="sc-container">
-          <Cabecalho titulo="Como Trabalhamos" texto="Tecnologia proprietária com transparência, da simulação do orçamento até a operação em produção." />
+          <Cabecalho titulo="Como Trabalhamos" texto="Tecnologia sob medida com transparência, da simulação do orçamento até a operação em produção." />
           <div className="pg-canais">
             {blocos.map((b) => (
               <article key={b.t} className="pg-canal glassmorphism">
@@ -156,9 +156,9 @@ export function Contato() {
   );
 }
 
-// RASCUNHO — pendente de aprovação do sócio responsável pelo jurídico, como o aviso de privacidade.
+// Texto aprovado pelo sócio responsável pelo jurídico em 17/12/2026.
 // O texto anterior dizia que o simulador "não armazena dados em servidores próprios", o que deixou
-// de ser verdade: o cadastro e o orçamento agora são registrados (com aceite do aviso de privacidade).
+// de ser verdade: o cadastro e o orçamento agora são registrados (depois da leitura do aviso de privacidade).
 export function Termos() {
   return (
     <Layout>
@@ -168,7 +168,6 @@ export function Termos() {
           <span className="section-badge">Jurídico & LGPD</span>
           <h1>Termos de Uso do Site</h1>
           <p className="pg-sub">Condições de uso do site da Arkosys e funcionamento das estimativas do simulador de orçamento.</p>
-          <p><span className="pg-selo-rascunho">Rascunho para aprovação</span></p>
         </div>
       </section>
       <section className="sc-secao">
@@ -179,9 +178,9 @@ export function Termos() {
           <p>Os valores do simulador são estimativas iniciais, sem caráter vinculante, calculadas a partir da estrutura base e dos módulos escolhidos. Escopo, valores e prazos podem mudar conforme o que for definido na reunião e só se tornam obrigatórios com a assinatura do contrato.</p>
           <p>As condições de parcelamento exibidas (número de parcelas, total a prazo, acréscimo e taxa efetiva) valem até a data de validade informada no próprio orçamento.</p>
           <h2>3. Dados pessoais</h2>
-          <p>Para gerar o orçamento pedimos nome, e-mail e, se você quiser, telefone, com o seu aceite do <a href="/privacidade">aviso de privacidade</a>, que explica quais dados tratamos, para quê, com quem compartilhamos e como exercer os seus direitos.</p>
+          <p>Para gerar o orçamento pedimos nome, e-mail e, se você quiser, telefone. O <a href="/privacidade">aviso de privacidade</a> explica quais dados tratamos, para quê, com quem compartilhamos e como exercer os seus direitos.</p>
           <h2>4. Propriedade do conteúdo</h2>
-          <p>Textos, marca e imagens deste site pertencem à Arkosys. As imagens de painéis e aplicativos são ilustrativas e usam dados fictícios.</p>
+          <p>Textos, marca e imagens deste site pertencem à Arkosys. As imagens de painéis e aplicativos são ilustrativas e usam dados fictícios. O direito de uso e a titularidade do sistema contratado são definidos no contrato.</p>
           <h2>5. Contato</h2>
           <p>Dúvidas sobre estes termos: <a href={`mailto:${EMAIL_CONTATO}`}>{EMAIL_CONTATO}</a>.</p>
         </div>

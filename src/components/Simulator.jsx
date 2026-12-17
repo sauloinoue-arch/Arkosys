@@ -133,7 +133,7 @@ const Simulator = ({ preSelecionados = [] }) => {
                     <label>Telefone (opcional)<input value={form.telefone} onChange={(e) => setForm({ ...form, telefone: e.target.value })} /></label>
                     <label className="simulator-aceite">
                       <input type="checkbox" checked={form.aceite} onChange={(e) => setForm({ ...form, aceite: e.target.checked })} />
-                      <span>Li e aceito o <a href="/privacidade" target="_blank" rel="noopener">aviso de privacidade</a>.</span>
+                      <span>Li o <a href="/privacidade" target="_blank" rel="noopener">aviso de privacidade</a>.</span>
                     </label>
                     {erro && <p className="simulator-erro">{erro}</p>}
                     <button type="submit" className="btn-primary summary-cta" disabled={enviando || !form.aceite}>{enviando ? 'Gerando…' : 'Ver orçamento'}</button>

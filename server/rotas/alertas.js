@@ -3,8 +3,10 @@
 // a lista mostra quantos dias faltam (negativo = atrasado) e a tela ordena por urgência.
 import { and, eq, inArray, isNull, lt } from 'drizzle-orm';
 import { contato, contrato, documento, manutencao, parcela, suspensaoPrazo } from '../db/schema.js';
+import { contatosSemContratacao } from '../regras/retencao.js';
 import { diferencaDias, entregaPrevista, fimGarantia, paraData, paraIso } from '../regras/prazos.js';
 
+const DIAS_AVISO_EXCLUSAO = 15;
 const UMA_HORA_MS = 3_600_000; // Parecer, item 14: documento sem confirmação após 1 hora vira alerta
 
 function proximoVencimentoMensal(diaVencimento, hoje) {
@@ -57,6 +59,12 @@ export const rotasAlertas = [
       const pendentes = await db.select().from(documento)
         .where(and(eq(documento.confirmado, false), isNull(documento.excluidoEm), lt(documento.criadoEm, new Date(agora.getTime() - UMA_HORA_MS))));
       for (const d of pendentes) alertas.push({ tipo: 'documento_sem_confirmacao', documentoId: d.id, cliente: nomes[d.contatoId], nomeArquivo: d.nomeArquivo });
+
+      // Aviso antes da exclusão automática de quem não contratou (regras/retencao.js).
+      for (const c of await contatosSemContratacao(db)) {
+        const dias = diferencaDias(hoje, paraData(c.excluirEm.toISOString()));
+        if (dias <= DIAS_AVISO_EXCLUSAO) alertas.push({ tipo: 'exclusao_por_prazo', contatoId: c.id, cliente: c.nome, data: paraIso(c.excluirEm), diasRestantes: dias });
+      }
 
       alertas.sort((a, b) => (a.diasRestantes ?? -9999) - (b.diasRestantes ?? -9999));
       return { geradoEm: agora.toISOString(), itens: alertas };

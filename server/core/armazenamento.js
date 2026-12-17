@@ -24,6 +24,10 @@ export function armazenamentoSupabase(env = process.env) {
       if (error) return null;
       return Buffer.from(await data.arrayBuffer());
     },
+    async excluir(caminhos) {
+      const { error } = await bucket().remove(caminhos);
+      if (error) throw new Error(`storage: ${error.message}`);
+    },
     async linkDownload(caminho, nomeArquivo) {
       const { data, error } = await bucket().createSignedUrl(caminho, VALIDADE_DOWNLOAD_S, { download: nomeArquivo });
       if (error) throw new Error(`storage: ${error.message}`);

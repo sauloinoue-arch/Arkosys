@@ -94,7 +94,7 @@ test('Site: preços vêm da API e o total é calculado no servidor', async () =>
 });
 
 test('Site: cadastro exige aceite do aviso e não revela e-mail já cadastrado', async () => {
-  const base = { nome: 'Outro', email: 'v@exemplo.com', versaoAvisoPrivacidade: 'rascunho-2026-11-19' };
+  const base = { nome: 'Outro', email: 'v@exemplo.com', versaoAvisoPrivacidade: '2026-12-17' };
   assert.equal((await chamar('POST', '/api/publico/cadastro', { ip: '10.0.0.2', corpo: { ...base, aceitePrivacidade: false } })).status, 422);
   const repetido = await chamar('POST', '/api/publico/cadastro', { ip: '10.0.0.2', corpo: { ...base, aceitePrivacidade: true } });
   assert.equal(repetido.status, 201);
@@ -104,7 +104,7 @@ test('Site: cadastro exige aceite do aviso e não revela e-mail já cadastrado',
 test('Site: limite de cadastros por IP', async () => {
   const rs = [];
   for (let i = 0; i < 7; i++) {
-    rs.push((await chamar('POST', '/api/publico/cadastro', { ip: '10.9.9.9', corpo: { nome: 'Robô', email: `r${i}@exemplo.com`, aceitePrivacidade: true, versaoAvisoPrivacidade: 'rascunho-2026-11-19' } })).status);
+    rs.push((await chamar('POST', '/api/publico/cadastro', { ip: '10.9.9.9', corpo: { nome: 'Robô', email: `r${i}@exemplo.com`, aceitePrivacidade: true, versaoAvisoPrivacidade: '2026-12-17' } })).status);
   }
   assert.deepEqual(rs, [201, 201, 201, 201, 201, 429, 429]);
 });

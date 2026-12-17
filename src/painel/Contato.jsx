@@ -84,7 +84,7 @@ export default function Contato() {
         <div><span className="pn-mudo">Origem</span><br />{ROTULOS.origem[c.origem]}{c.origemDetalhe ? ` — ${c.origemDetalhe}` : ''}</div>
         <div><span className="pn-mudo">Conversa externa</span><br />{c.idConversaExterna ?? '—'}</div>
         <div><span className="pn-mudo">Local</span><br />{[c.cidade, c.pais].filter(Boolean).join(', ') || '—'}</div>
-        <div><span className="pn-mudo">Aceite de privacidade</span><br />{c.consentimentoPrivacidadeEm ? `${dataHoraBr(c.consentimentoPrivacidadeEm)} (${c.versaoAvisoPrivacidade})` : '—'}</div>
+        <div><span className="pn-mudo">Leitura do aviso de privacidade</span><br />{c.consentimentoPrivacidadeEm ? `${dataHoraBr(c.consentimentoPrivacidadeEm)} (${c.versaoAvisoPrivacidade})` : '—'}</div>
       </div>
 
       {oportunidades.map((o) => (
